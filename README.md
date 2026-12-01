@@ -29,7 +29,7 @@
 ### ⛽ Station-service
 - **Pompe à essence** de 2 blocs de haut, avec un **écran animé** : prix au litre, **montant et litres qui défilent pendant le plein**, et le tableau des prix de la station. Au repos, l'écran fait défiler les carburants.
 - **Totem de prix** de 2 × 5 blocs (mât orange, enseigne au nom de la station, une ligne lumineuse par carburant façon « 1.820 »).
-- **Prix par station** : les pompes d'un gérant à moins de 48 blocs de son totem utilisent les prix du totem. Si un prix change, au totem ou depuis n'importe quelle pompe, **le totem et toutes les pompes de la station se mettent à jour** immédiatement. Sans totem, une pompe garde ses propres prix.
+- **Prix par station avec l'outil de liaison** : chaque totem forme une station avec ses propres prix. Avec l'**outil de liaison**, clic droit sur un totem pour le sélectionner, puis clic droit sur les pompes à relier (accroupi + clic droit sur une pompe pour la délier). Changer un prix au totem, ou depuis une pompe reliée, met à jour **le totem et toutes les pompes de cette station**, et uniquement elles. Une pompe non reliée garde ses propres prix.
 - La pompe détecte le véhicule Immersive Vehicles le plus proche (8 blocs par défaut) et affiche son **modèle**, sa **plaque** et sa **jauge**, avec le nom du carburant contenu (SP95, Gazole... ou « Lave » pour le carburant de base d'Immersive Vehicles).
 - Carburants **Gazole, SP95-E10, SP98, E85, recharge électrique** (configurables). Les carburants que le moteur n'accepte pas sont grisés.
 - **Plein progressif** (1,5 L/s par défaut), arrêtable à tout moment ; on paie **uniquement ce qui a été servi** :
@@ -137,7 +137,7 @@ Les commandes bancaires (`/solde`, `/virement`, `/eco ...`) sont fournies par *L
 
 Fichier : `<monde>/serverconfig/lapapeterie_vehicules-server.toml`
 
-**Station** : `carburants` (liste `"Nom|fluide|prix|unité"`), `mbParLitre` (1000 mB = 1 L par défaut), `porteePompe`, `debitParSeconde` (1,5), `rayonStation` (48 blocs).
+**Station** : `carburants` (liste `"Nom|fluide|prix|unité"`), `mbParLitre` (1000 mB = 1 L par défaut), `porteePompe`, `debitParSeconde` (1,5), `distanceMaxLiaison` (64 blocs entre une pompe et son totem).
 
 ```toml
 carburants = [

@@ -250,7 +250,7 @@ public class PumpScreen extends Screen {
     private void renderConfig(GuiGraphics graphics) {
         String info = state.mode == PumpStatePacket.Mode.CONFIG_TOTEM
                 ? "Prix de toute la station (totem + pompes) en €"
-                : state.linked ? "Prix de la station (totem)" : "Prix de cette pompe (pas de totem à proximité)";
+                : state.linked ? "Prix de la station (totem)" : "Prix de cette pompe (non reliée à une station)";
         graphics.drawString(font, info, left + 10, top + 26, 0x333333, false);
         if (state.mode == PumpStatePacket.Mode.CONFIG_TOTEM) {
             graphics.drawString(font, "Nom de la station", left + 10, top + 40, 0x222222, false);

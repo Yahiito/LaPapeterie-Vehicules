@@ -115,10 +115,8 @@ public final class PumpService {
     private static long turnoverAround(PriceBoardBlockEntity totem) {
         long total = 0;
         if (totem.getLevel() != null) {
-            for (PompeBlockEntity pump : StationRegistry.pumpsAround(totem.getLevel(), totem.getBlockPos())) {
-                if (pump.totem() == totem) {
-                    total += pump.getTurnover();
-                }
+            for (PompeBlockEntity pump : StationRegistry.linkedPumps(totem.getLevel(), totem.getBlockPos())) {
+                total += pump.getTurnover();
             }
         }
         return total;
@@ -162,9 +160,9 @@ public final class PumpService {
                 session != null, session != null && session.player.equals(player.getUUID()), message, error));
     }
 
-    /** Rafraîchit les afficheurs des pompes autour d'un totem (prix changés, totem posé ou retiré). */
-    public static void refreshStation(Level level, BlockPos center) {
-        for (PompeBlockEntity pump : StationRegistry.pumpsAround(level, center)) {
+    /** Rafraîchit les afficheurs des pompes reliées à un totem (prix changés, totem posé ou retiré). */
+    public static void refreshStation(Level level, BlockPos totem) {
+        for (PompeBlockEntity pump : StationRegistry.linkedPumps(level, totem)) {
             pump.refreshDisplay();
         }
     }

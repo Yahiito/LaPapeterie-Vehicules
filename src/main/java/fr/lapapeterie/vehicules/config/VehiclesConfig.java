@@ -66,8 +66,8 @@ public final class VehiclesConfig {
                 .defineInRange("porteePompe", 8.0, 2.0, 32.0);
         FUEL_FLOW = b.comment("Débit des pompes, en litres (ou kWh) par seconde. Le plein se fait progressivement.")
                 .defineInRange("debitParSeconde", 1.5, 0.1, 100.0);
-        STATION_RADIUS = b.comment("Rayon (blocs) dans lequel les pompes d'un gérant utilisent les prix de son totem.")
-                .defineInRange("rayonStation", 48, 4, 256);
+        STATION_RADIUS = b.comment("Distance maximale (blocs) entre une pompe et le totem auquel on la relie avec l'outil de liaison.")
+                .defineInRange("distanceMaxLiaison", 64, 4, 512);
         b.pop();
 
         b.comment("Préfecture et carte grise").push("prefecture");

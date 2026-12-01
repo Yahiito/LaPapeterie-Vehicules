@@ -5,6 +5,7 @@
   "block.lapapeterie_vehicules.borne_prefecture": "Borne de la préfecture",
   "block.lapapeterie_vehicules.totem_prix": "Totem de prix (station-service)",
   "block.lapapeterie_vehicules.partie_structure": "Structure de station",
+  "item.lapapeterie_vehicules.outil_liaison": "Outil de liaison de station",
   "item.lapapeterie_vehicules.carte_grise": "Carte grise",
   "item.lapapeterie_vehicules.radar_mobile": "Radar mobile (jumelles laser)"
 }

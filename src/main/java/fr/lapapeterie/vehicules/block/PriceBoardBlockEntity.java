@@ -2,7 +2,6 @@ package fr.lapapeterie.vehicules.block;
 
 import fr.lapapeterie.vehicules.registry.ModBlockEntities;
 import fr.lapapeterie.vehicules.station.StationPrices;
-import fr.lapapeterie.vehicules.station.StationRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
@@ -51,24 +50,7 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
     public void onLoad() {
         super.onLoad();
         if (level != null && !level.isClientSide) {
-            StationRegistry.addTotem(level, worldPosition);
             display = prices.displayList();
-        }
-    }
-
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
-        if (level != null && !level.isClientSide) {
-            StationRegistry.removeTotem(level, worldPosition);
-        }
-    }
-
-    @Override
-    public void onChunkUnloaded() {
-        super.onChunkUnloaded();
-        if (level != null && !level.isClientSide) {
-            StationRegistry.removeTotem(level, worldPosition);
         }
     }
 

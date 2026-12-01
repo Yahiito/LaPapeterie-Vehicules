@@ -40,6 +40,9 @@ public class PompeBlockEntity extends OwnedBlockEntity {
     }
 
     private final StationPrices ownPrices = new StationPrices();
+    /** Totem de la station à laquelle la pompe est reliée (outil de liaison), ou null. */
+    @Nullable
+    private BlockPos linkedTotem;
     private long turnover;
     @Nullable
     private Session session;
@@ -65,7 +68,32 @@ public class PompeBlockEntity extends OwnedBlockEntity {
 
     @Nullable
     public PriceBoardBlockEntity totem() {
-        return level == null || level.isClientSide ? null : StationRegistry.totemFor(this);
+        if (level == null || linkedTotem == null || !level.isLoaded(linkedTotem)) {
+            return null;
+        }
+        return level.getBlockEntity(linkedTotem) instanceof PriceBoardBlockEntity totem ? totem : null;
+    }
+
+    @Nullable
+    public BlockPos getLinkedTotem() {
+        return linkedTotem;
+    }
+
+    public void linkTo(BlockPos totem) {
+        linkedTotem = totem.immutable();
+        setChanged();
+        refreshDisplay();
+    }
+
+    /** Délie la pompe de sa station. */
+    public boolean unlink() {
+        if (linkedTotem == null) {
+            return false;
+        }
+        linkedTotem = null;
+        setChanged();
+        refreshDisplay();
+        return true;
     }
 
     /** Prix en vigueur : ceux du totem de la station, sinon ceux de la pompe. */
@@ -220,6 +248,9 @@ public class PompeBlockEntity extends OwnedBlockEntity {
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
         tag.put("Prix", ownPrices.save());
+        if (linkedTotem != null) {
+            tag.putLong("Totem", linkedTotem.asLong());
+        }
         tag.putLong("ChiffreAffaires", turnover);
         tag.put("Affichage", StationPrices.saveDisplay(display));
         tag.putString("NomStation", stationName);
@@ -235,6 +266,7 @@ public class PompeBlockEntity extends OwnedBlockEntity {
     public void load(CompoundTag tag) {
         super.load(tag);
         ownPrices.load(tag.getCompound("Prix"));
+        linkedTotem = tag.contains("Totem") ? BlockPos.of(tag.getLong("Totem")) : null;
         turnover = tag.getLong("ChiffreAffaires");
         display = StationPrices.loadDisplay(tag, "Affichage");
         stationName = tag.getString("NomStation");

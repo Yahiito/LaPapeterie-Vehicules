@@ -5,6 +5,7 @@
   "block.lapapeterie_vehicules.borne_prefecture": "Vehicle Registration Kiosk",
   "block.lapapeterie_vehicules.totem_prix": "Fuel Price Sign",
   "block.lapapeterie_vehicules.partie_structure": "Station Structure",
+  "item.lapapeterie_vehicules.outil_liaison": "Station Linking Tool",
   "item.lapapeterie_vehicules.carte_grise": "Registration Certificate",
   "item.lapapeterie_vehicules.radar_mobile": "Laser Speed Gun"
 }
