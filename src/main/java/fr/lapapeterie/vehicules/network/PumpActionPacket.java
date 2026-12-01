@@ -22,6 +22,8 @@ public class PumpActionPacket {
     public final String pin;
     /** Nom de la station (réglage du totem). */
     public final String text;
+    /** Entreprise choisie pour le totem (identifiant MineBusiness, vide = aucune). */
+    public String business = "";
 
     public PumpActionPacket(BlockPos pos, Action action, int productIndex, double quantity, boolean payByCard,
                             long[] prices, String pin, String text) {
@@ -43,8 +45,10 @@ public class PumpActionPacket {
         return new PumpActionPacket(pos, action, -1, 0, false, new long[0], "", "");
     }
 
-    public static PumpActionPacket savePrices(BlockPos pos, long[] prices, String stationName) {
-        return new PumpActionPacket(pos, Action.SAVE_PRICES, -1, 0, false, prices, "", stationName);
+    public static PumpActionPacket savePrices(BlockPos pos, long[] prices, String stationName, String business) {
+        PumpActionPacket p = new PumpActionPacket(pos, Action.SAVE_PRICES, -1, 0, false, prices, "", stationName);
+        p.business = business;
+        return p;
     }
 
     public PumpActionPacket(FriendlyByteBuf buf) {
@@ -56,6 +60,7 @@ public class PumpActionPacket {
         prices = buf.readLongArray(null, 64);
         pin = buf.readUtf(8);
         text = buf.readUtf(32);
+        business = buf.readUtf(64);
     }
 
     public void encode(FriendlyByteBuf buf) {
@@ -67,6 +72,7 @@ public class PumpActionPacket {
         buf.writeLongArray(prices);
         buf.writeUtf(pin, 8);
         buf.writeUtf(text, 32);
+        buf.writeUtf(business, 64);
     }
 
     public void handle(Supplier<NetworkEvent.Context> context) {

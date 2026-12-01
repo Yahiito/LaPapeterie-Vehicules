@@ -30,6 +30,7 @@ public class PumpScreen extends Screen {
     private EditBox quantityBox;
     private EditBox pinBox;
     private EditBox nameBox;
+    private String bizChoice = null;
     private final List<EditBox> priceBoxes = new ArrayList<>();
     private int left;
     private int top;
@@ -149,6 +150,11 @@ public class PumpScreen extends Screen {
         addRenderableWidget(cash);
     }
 
+    private String bizLabel() {
+        int i = state.bizIds.indexOf(bizChoice);
+        return i < 0 ? "aucune (ventes au gérant)" : state.bizNames.get(i);
+    }
+
     private void addQuantity(double amount) {
         double current = parseQuantity();
         quantityBox.setValue(format(Math.max(0, current) + amount));
@@ -195,6 +201,16 @@ public class PumpScreen extends Screen {
             nameBox.setMaxLength(20);
             nameBox.setValue(state.stationName);
             addRenderableWidget(nameBox);
+            if (bizChoice == null) {
+                bizChoice = state.bizSelected;
+            }
+            if (!state.bizIds.isEmpty()) {
+                addRenderableWidget(Button.builder(Component.literal("Entreprise : " + bizLabel()), b -> {
+                    int i = state.bizIds.indexOf(bizChoice);
+                    bizChoice = i + 1 >= state.bizIds.size() ? "" : state.bizIds.get(i + 1);
+                    b.setMessage(Component.literal("Entreprise : " + bizLabel()));
+                }).bounds(left + 10, top + HEIGHT - 86, WIDTH - 20, 18).build());
+            }
             y += 8;
         }
         for (PumpStatePacket.Product product : state.products) {
@@ -210,7 +226,7 @@ public class PumpScreen extends Screen {
             for (int i = 0; i < prices.length; i++) {
                 prices[i] = MoneyFormat.parse(priceBoxes.get(i).getValue());
             }
-            send(PumpActionPacket.savePrices(state.pos, prices, nameBox == null ? "" : nameBox.getValue()));
+            send(PumpActionPacket.savePrices(state.pos, prices, nameBox == null ? "" : nameBox.getValue(), bizChoice == null ? "" : bizChoice));
         }).bounds(left + 10, top + HEIGHT - 44, WIDTH - 20, 20).build());
     }
 

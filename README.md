@@ -37,6 +37,8 @@
   - **par carte** : carte et code vérifiés avant de servir, montant réel débité à la fin ;
   - **en espèces** : l'estimation est réglée d'avance et la monnaie est rendue à la fin.
 - **Vidange** du réservoir quand il contient un autre carburant (par exemple de la lave).
+- **Entreprise MineBusiness** : dans les réglages du totem, choisissez une de vos entreprises (appli MineBusiness de MinePhone) ; les ventes de la station vont sur le compte de l'entreprise et apparaissent dans son onglet « Ventes ». Seul le gérant qui a relié la station (ou un admin) peut changer ses prix.
+- **Écran de paiement à bulles** : une bulle par carburant compatible avec le véhicule ; en bas de la pompe, un pistolet de couleur par carburant (E85, E10, 98, B7, électrique).
 - **Espace gérant** (accroupi + clic droit sur une pompe, ou clic droit sur son totem) : prix de la station, **nom de la station** (totem) et **chiffre d'affaires**. Chaque vente est **créditée sur le compte du gérant**.
 
 ### 📸 Radars automatiques
@@ -73,6 +75,8 @@
 ### 🪪 Carte grise (certificat d'immatriculation)
 - **Borne de la préfecture** : elle liste les véhicules garés à proximité.
 - **Immatriculation** au format **SIV** (`AB-123-CD`, sans I, O ni U), unique sur le serveur.
+- Les **plaques européennes** (`gvp.eu_plate`, réglable) sont **posées automatiquement à l'avant et à l'arrière** à l'immatriculation, avec le numéro et le code pays « F » ; le réservoir est vidangé à cette occasion.
+- Les noms affichés (titulaire, gérant, acheteur…) sont les **noms RP de PersoManager** ; la borne liste les joueurs à proximité pour choisir l'acheteur, ou on tape son nom RP.
 - La plaque est **écrite automatiquement sur le véhicule** quand son modèle possède un champ texte de plaque (`plate`, `license`, `plaque`, `immat`...).
 - L'objet **Carte grise** reprend les rubriques du vrai document : A. Immatriculation, B. Date, C.1 Titulaire, D.3 Modèle, numéro de formule.
 - **Duplicata** en cas de perte, **cession** du véhicule à un autre joueur (nouvelle carte grise remise à l'acheteur).
@@ -86,7 +90,7 @@
 |---|---|
 | Minecraft Forge | 1.20.1 (47.x) |
 | [Immersive Vehicles](https://www.curseforge.com/minecraft/mc-mods/minecraft-transport-simulator) | 24.0.0 ou plus |
-| [La Papeterie - Économie](https://github.com/Yahiito/LaPapeterie-Economie) | 1.0.0 ou plus |
+| [La Papeterie - Économie](https://github.com/Yahiito/LaPapeterie-Economie) | 1.1.0 ou plus |
 | Un pack de véhicules pour Immersive Vehicles | au choix |
 | [MinePhone](https://github.com/Bready214/LaPapeterie-MinePhone) *(optionnel)* | 1.4.0, pour l'appli « Amendes » |
 

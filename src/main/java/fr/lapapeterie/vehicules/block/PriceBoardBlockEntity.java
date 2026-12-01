@@ -16,6 +16,8 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
 
     private final StationPrices prices = new StationPrices();
     private String stationName = "LA PAPETERIE";
+    /** Entreprise MineBusiness propriétaire de la station (vide = le gérant). */
+    private String business = "";
     /** Joueur qui a relié les pompes : lui seul (ou un admin) peut changer les prix. */
     @org.jetbrains.annotations.Nullable
     private java.util.UUID linker;
@@ -42,6 +44,15 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
         }
         java.util.UUID manager = linker != null ? linker : owner;
         return manager != null && manager.equals(player.getUUID());
+    }
+
+    public String getBusiness() {
+        return business;
+    }
+
+    public void setBusiness(String id) {
+        business = id == null ? "" : id;
+        setChanged();
     }
 
     public String getStationName() {
@@ -81,6 +92,7 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
         super.saveAdditional(tag);
         tag.put("Prix", prices.save());
         tag.putString("NomStation", stationName);
+        tag.putString("Entreprise", business);
         if (linker != null) {
             tag.putUUID("Lieur", linker);
         }
@@ -91,6 +103,7 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
     public void load(CompoundTag tag) {
         super.load(tag);
         prices.load(tag.getCompound("Prix"));
+        business = tag.getString("Entreprise");
         linker = tag.hasUUID("Lieur") ? tag.getUUID("Lieur") : null;
         if (tag.contains("NomStation")) {
             stationName = tag.getString("NomStation");

@@ -107,9 +107,19 @@ public final class PumpService {
         for (StationPrices.Display d : totem.prices().displayList()) {
             products.add(new PumpStatePacket.Product(d.name(), d.unit(), d.price(), PumpStatePacket.OK));
         }
-        ModNetwork.sendTo(player, new PumpStatePacket(totem.getBlockPos(), PumpStatePacket.Mode.CONFIG_TOTEM,
+        ModNetwork.sendTo(player, withBusinesses(player, totem, new PumpStatePacket(totem.getBlockPos(), PumpStatePacket.Mode.CONFIG_TOTEM,
                 totem.getOwnerName(), totem.getStationName(), true, products, false, "", "", 0, 0, "",
-                VehiclesConfig.MB_PER_LITRE.get(), 0, false, turnoverAround(totem), false, false, "", false));
+                VehiclesConfig.MB_PER_LITRE.get(), 0, false, turnoverAround(totem), false, false, "", false)));
+    }
+
+    /** Ajoute au paquet les entreprises MineBusiness du gérant et celle choisie pour la station. */
+    private static PumpStatePacket withBusinesses(ServerPlayer player, PriceBoardBlockEntity totem, PumpStatePacket packet) {
+        for (fr.lapapeterie.vehicules.util.BusinessBridge.Business b : fr.lapapeterie.vehicules.util.BusinessBridge.of(player.server, player.getUUID())) {
+            packet.bizIds.add(b.id());
+            packet.bizNames.add(b.name());
+        }
+        packet.bizSelected = totem.getBusiness();
+        return packet;
     }
 
     private static long turnoverAround(PriceBoardBlockEntity totem) {
@@ -201,12 +211,15 @@ public final class PumpService {
         if (be instanceof PriceBoardBlockEntity totem && totem.canEditPrices(player)) {
             apply(totem.prices(), products, packet.prices);
             totem.setStationName(packet.text);
+            if (packet.business.isEmpty() || fr.lapapeterie.vehicules.util.BusinessBridge.of(player.server, player.getUUID()).stream().anyMatch(b -> b.id().equals(packet.business))) {
+                totem.setBusiness(packet.business);
+            }
             totem.refreshDisplay();
             refreshStation(player.level(), totem.getBlockPos());
-            ModNetwork.sendTo(player, new PumpStatePacket(totem.getBlockPos(), PumpStatePacket.Mode.CONFIG_TOTEM,
+            ModNetwork.sendTo(player, withBusinesses(player, totem, new PumpStatePacket(totem.getBlockPos(), PumpStatePacket.Mode.CONFIG_TOTEM,
                     totem.getOwnerName(), totem.getStationName(), true, configProducts(totem.prices()), false, "", "",
                     0, 0, "", VehiclesConfig.MB_PER_LITRE.get(), 0, false, turnoverAround(totem), false, false,
-                    "Prix enregistrés : totem et pompes de la station mis à jour.", false));
+                    "Prix enregistrés : totem et pompes de la station mis à jour.", false)));
         } else if (be instanceof PompeBlockEntity pump && pump.canManage(player)) {
             PriceBoardBlockEntity totem = pump.totem();
             if (totem != null) {
@@ -405,8 +418,15 @@ public final class PumpService {
                 }
             }
         }
-        if (cost > 0 && pump.getOwner() != null) {
-            EconomyAPI.deposit(pump.getOwner(), cost, "Vente " + session.product + " à " + session.playerName);
+        if (cost > 0) {
+            // Station reliée à une entreprise MineBusiness : la vente va sur son compte (onglet « Ventes »).
+            PriceBoardBlockEntity totem = pump.totem();
+            boolean sold = totem != null && level != null && level.getServer() != null
+                    && fr.lapapeterie.vehicules.util.BusinessBridge.recordSale(level.getServer(), totem.getBusiness(),
+                    "station:" + totem.getStationName(), cost, "Carburant " + session.product + " " + units(served, session.unit));
+            if (!sold && pump.getOwner() != null) {
+                EconomyAPI.deposit(pump.getOwner(), cost, "Vente " + session.product + " à " + session.playerName);
+            }
         }
         pump.addTurnover(cost);
         pump.updateDispense(served, cost);

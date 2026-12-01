@@ -43,6 +43,10 @@ public class PumpStatePacket {
     public final boolean sessionMine;
     public final String message;
     public final boolean error;
+    /** Totem : entreprises MineBusiness du gérant et entreprise choisie. */
+    public List<String> bizIds = new ArrayList<>();
+    public List<String> bizNames = new ArrayList<>();
+    public String bizSelected = "";
 
     public PumpStatePacket(BlockPos pos, Mode mode, String ownerName, String stationName, boolean linked,
                            List<Product> products, boolean hasVehicle, String vehicleName, String plate, double level,
@@ -95,6 +99,12 @@ public class PumpStatePacket {
         sessionMine = buf.readBoolean();
         message = buf.readUtf();
         error = buf.readBoolean();
+        int nb = buf.readVarInt();
+        for (int i = 0; i < nb; i++) {
+            bizIds.add(buf.readUtf());
+            bizNames.add(buf.readUtf());
+        }
+        bizSelected = buf.readUtf();
     }
 
     public void encode(FriendlyByteBuf buf) {
@@ -124,6 +134,12 @@ public class PumpStatePacket {
         buf.writeBoolean(sessionMine);
         buf.writeUtf(message);
         buf.writeBoolean(error);
+        buf.writeVarInt(bizIds.size());
+        for (int i = 0; i < bizIds.size(); i++) {
+            buf.writeUtf(bizIds.get(i));
+            buf.writeUtf(bizNames.get(i));
+        }
+        buf.writeUtf(bizSelected);
     }
 
     public boolean isConfig() {
