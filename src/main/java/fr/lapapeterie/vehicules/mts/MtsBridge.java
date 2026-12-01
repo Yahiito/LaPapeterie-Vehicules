@@ -1,0 +1,189 @@
+package fr.lapapeterie.vehicules.mts;
+
+import mcinterface1201.WrapperWorld;
+import minecrafttransportsimulator.entities.components.AEntityD_Definable;
+import minecrafttransportsimulator.entities.instances.AEntityVehicleE_Powered.FuelTankResult;
+import minecrafttransportsimulator.entities.instances.APart;
+import minecrafttransportsimulator.entities.instances.EntityFluidTank;
+import minecrafttransportsimulator.entities.instances.EntityVehicleF_Physics;
+import minecrafttransportsimulator.jsondefs.JSONText;
+import minecrafttransportsimulator.mcinterface.AWrapperWorld;
+import minecrafttransportsimulator.mcinterface.IWrapperEntity;
+import minecrafttransportsimulator.mcinterface.IWrapperPlayer;
+import minecrafttransportsimulator.mcinterface.InterfaceManager;
+import minecrafttransportsimulator.packets.instances.PacketEntityTextChange;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Point d'accès unique à Immersive Vehicles (MTS).
+ * <p>
+ * Toutes les références aux classes de MTS sont regroupées ici : si l'API de MTS
+ * change, c'est le seul fichier à adapter.
+ */
+public final class MtsBridge {
+    private MtsBridge() {}
+
+    /** Mots-clés reconnus dans le nom des champs texte des véhicules pour y écrire la plaque. */
+    private static final String[] PLATE_KEYWORDS = {"plate", "plaque", "licen", "immat", "registration"};
+
+    /** Résultat d'une vérification de compatibilité carburant. */
+    public enum FuelCheck {
+        OK,
+        NO_ENGINE,
+        INCOMPATIBLE,
+        OTHER_FUEL_IN_TANK
+    }
+
+    // -------------------------------------------------------------- Recherche
+
+    /** Tous les véhicules MTS chargés dans ce monde. */
+    public static List<EntityVehicleF_Physics> vehicles(ServerLevel level) {
+        AWrapperWorld world = WrapperWorld.getWrapperFor(level);
+        List<EntityVehicleF_Physics> result = new ArrayList<>();
+        for (EntityVehicleF_Physics vehicle : world.getEntitiesOfType(EntityVehicleF_Physics.class)) {
+            if (vehicle.isValid) {
+                result.add(vehicle);
+            }
+        }
+        return result;
+    }
+
+    /** Véhicules à moins de {@code radius} blocs, du plus proche au plus éloigné. */
+    public static List<EntityVehicleF_Physics> vehiclesNear(ServerLevel level, Vec3 center, double radius) {
+        double radiusSq = radius * radius;
+        List<EntityVehicleF_Physics> result = new ArrayList<>();
+        for (EntityVehicleF_Physics vehicle : vehicles(level)) {
+            if (position(vehicle).distanceToSqr(center) <= radiusSq) {
+                result.add(vehicle);
+            }
+        }
+        result.sort(Comparator.comparingDouble(v -> position(v).distanceToSqr(center)));
+        return result;
+    }
+
+    @Nullable
+    public static EntityVehicleF_Physics find(ServerLevel level, UUID vehicleId) {
+        for (EntityVehicleF_Physics vehicle : vehicles(level)) {
+            if (vehicle.uniqueUUID.equals(vehicleId)) {
+                return vehicle;
+            }
+        }
+        return null;
+    }
+
+    // ------------------------------------------------------------- Propriétés
+
+    public static UUID id(EntityVehicleF_Physics vehicle) {
+        return vehicle.uniqueUUID;
+    }
+
+    public static Vec3 position(EntityVehicleF_Physics vehicle) {
+        return new Vec3(vehicle.position.x, vehicle.position.y, vehicle.position.z);
+    }
+
+    /** Vitesse affichée au compteur, en km/h. */
+    public static double speedKmh(EntityVehicleF_Physics vehicle) {
+        return Math.abs(vehicle.indicatedSpeed) * 3.6;
+    }
+
+    /** Nom lisible du modèle (ex : « Renault Clio IV »). */
+    public static String modelName(EntityVehicleF_Physics vehicle) {
+        if (vehicle.subDefinition != null && vehicle.subDefinition.name != null && !vehicle.subDefinition.name.isEmpty()) {
+            return vehicle.subDefinition.name;
+        }
+        if (vehicle.definition.general != null && vehicle.definition.general.name != null) {
+            return vehicle.definition.general.name;
+        }
+        return vehicle.definition.systemName;
+    }
+
+    /** UUID du joueur au volant, ou null. */
+    @Nullable
+    public static UUID driver(EntityVehicleF_Physics vehicle) {
+        IWrapperEntity controller = vehicle.getController();
+        return controller instanceof IWrapperPlayer ? controller.getID() : null;
+    }
+
+    // -------------------------------------------------------------- Carburant
+
+    public static double fuelLevel(EntityVehicleF_Physics vehicle) {
+        return vehicle.fuelTank.getFluidLevel();
+    }
+
+    public static double fuelCapacity(EntityVehicleF_Physics vehicle) {
+        return vehicle.fuelTank.getMaxLevel();
+    }
+
+    public static String fuelFluid(EntityVehicleF_Physics vehicle) {
+        return vehicle.fuelTank.getFluid();
+    }
+
+    public static FuelCheck checkFuel(EntityVehicleF_Physics vehicle, String fluid) {
+        FuelTankResult result = vehicle.checkFuelTankCompatibility(fluid);
+        return switch (result) {
+            case VALID -> FuelCheck.OK;
+            case NOENGINE -> FuelCheck.NO_ENGINE;
+            case MISMATCH -> FuelCheck.OTHER_FUEL_IN_TANK;
+            default -> FuelCheck.INCOMPATIBLE;
+        };
+    }
+
+    /** Quantité (mB) qui peut réellement être ajoutée, sans rien modifier. */
+    public static double simulateFill(EntityVehicleF_Physics vehicle, String fluid, double amount) {
+        return vehicle.fuelTank.fill(fluid, EntityFluidTank.WILDCARD_FLUID_MOD, amount, false);
+    }
+
+    /** Remplit le réservoir (synchronisé automatiquement avec les clients par MTS). */
+    public static double fill(EntityVehicleF_Physics vehicle, String fluid, double amount) {
+        return vehicle.fuelTank.fill(fluid, EntityFluidTank.WILDCARD_FLUID_MOD, amount, true);
+    }
+
+    // ----------------------------------------------------------------- Plaque
+
+    /**
+     * Écrit la plaque d'immatriculation sur tous les champs texte « plaque » du véhicule
+     * et de ses pièces (beaucoup de packs ont des plaques en tant que pièces).
+     * @return le nombre de champs modifiés.
+     */
+    public static int applyPlate(EntityVehicleF_Physics vehicle, String plate) {
+        int count = applyPlateTo(vehicle, plate);
+        for (APart part : new ArrayList<>(vehicle.allParts)) {
+            count += applyPlateTo(part, plate);
+        }
+        return count;
+    }
+
+    private static int applyPlateTo(AEntityD_Definable<?> entity, String plate) {
+        Set<String> fields = new LinkedHashSet<>();
+        for (JSONText text : entity.text.keySet()) {
+            if (text.fieldName != null && isPlateField(text.fieldName)) {
+                fields.add(text.fieldName);
+            }
+        }
+        for (String field : fields) {
+            entity.updateText(field, plate);
+            InterfaceManager.packetInterface.sendToAllClients(new PacketEntityTextChange(entity, field, plate));
+        }
+        return fields.size();
+    }
+
+    private static boolean isPlateField(String fieldName) {
+        String lower = fieldName.toLowerCase(Locale.ROOT);
+        for (String keyword : PLATE_KEYWORDS) {
+            if (lower.contains(keyword)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

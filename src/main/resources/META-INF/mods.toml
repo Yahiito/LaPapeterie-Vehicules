@@ -1,0 +1,39 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+issueTrackerURL="https://github.com/Yahiito/LaPapeterie-Vehicules/issues"
+
+[[mods]]
+modId="lapapeterie_vehicules"
+version="${mod_version}"
+displayName="La Papeterie - Véhicules"
+authors="Yahiito"
+description='''Addon pour Immersive Vehicles : radars automatiques, cartes grises et stations-service payantes en euros.'''
+
+[[dependencies.lapapeterie_vehicules]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.lapapeterie_vehicules]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.lapapeterie_vehicules]]
+modId="mts"
+mandatory=true
+versionRange="[24.0.0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.lapapeterie_vehicules]]
+modId="lapapeterie_economie"
+mandatory=true
+versionRange="[1.0.0,)"
+ordering="AFTER"
+side="BOTH"
