@@ -17,3 +17,4 @@ bin/
 
 # Jars tiers locaux (non redistribués)
 libs/*.jar
+libs/**/*.jar

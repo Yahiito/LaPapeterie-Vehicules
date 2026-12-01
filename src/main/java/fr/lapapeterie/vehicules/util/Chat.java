@@ -12,6 +12,13 @@ public final class Chat {
         return ModList.get().isLoaded("minephone");
     }
 
+    /** Message lié aux amendes : avec MinePhone, aucun (seule la notification du téléphone). */
+    public static void fine(ServerPlayer player, Component message) {
+        if (!phone()) {
+            player.sendSystemMessage(message);
+        }
+    }
+
     public static void send(ServerPlayer player, Component message) {
         if (phone()) {
             player.displayClientMessage(message, true);

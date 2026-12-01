@@ -51,7 +51,7 @@ repositories {
     // « La Papeterie - Économie » : lancer `./gradlew publishToMavenLocal` dans son dépôt.
     mavenLocal()
     // Jars locaux optionnels (MinePhone, MCEF) : voir libs/README.md
-    flatDir { dirs 'libs' }
+    flatDir { dirs 'libs', 'libs/runtime' }
 }
 
 // MinePhone + MCEF (optionnels) : seulement pour tester l'intégration téléphone avec runClient.
@@ -67,10 +67,9 @@ dependencies {
     // La Papeterie - Économie
     implementation fg.deobf("fr.lapapeterie:lapapeterie_economie:${economie_version}")
 
-    // MinePhone (avec son appli « Amendes ») : uniquement à l'exécution pour les tests, jamais inclus.
-    if (minephoneJar.exists() && mcefJar.exists()) {
-        runtimeOnly fg.deobf("local:minephone:${minephone_version}")
-        runtimeOnly fg.deobf("local:mcef-forge:${mcef_version}")
+    // Instance de test : tous les jars de libs/runtime/ (mods La Papeterie de Bready, dépendances) sont chargés par runClient.
+    fileTree('libs/runtime').matching { include '*.jar' }.each { f ->
+        runtimeOnly fg.deobf("local:${f.name - '-0.jar'}:0")
     }
 }
 
