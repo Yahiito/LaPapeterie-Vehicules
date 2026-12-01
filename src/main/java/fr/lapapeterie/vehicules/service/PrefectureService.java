@@ -102,6 +102,7 @@ public final class PrefectureService {
                 }
                 registration = data.register(packet.vehicle, MtsBridge.modelName(vehicle), player.getUUID(), name, player.getRandom());
                 int fields = MtsBridge.applyPlate(vehicle, registration.plate);
+                MtsBridge.drainAll(vehicle);
                 give(player, CarteGriseItem.create(registration));
                 LaPapeterieVehicules.LOGGER.info("[Préfecture] {} immatricule {} ({})", name, registration.plate, registration.model);
                 open(player, pos, "Véhicule immatriculé " + registration.plate

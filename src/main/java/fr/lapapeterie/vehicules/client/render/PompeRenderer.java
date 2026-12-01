@@ -71,7 +71,43 @@ public class PompeRenderer implements BlockEntityRenderer<PompeBlockEntity> {
                 top -= line;
             }
         }
+        renderNozzles(pose, buffers, pump, z, light);
         pose.popPose();
+    }
+
+    /** Pistolets de couleur, un par carburant, qui recouvrent la partie basse de la façade. */
+    private void renderNozzles(PoseStack pose, MultiBufferSource buffers, PompeBlockEntity pump, float z, int light) {
+        String[][] nozzles = {{"E85", "FF1F6FD0"}, {"E10", "FF2E9E3F"}, {"98", "FF176B2A"}, {"B7", "FFE8B21E"}, {"ÉLEC", "FF19A7C9"}};
+        float bottom = 0.22F;
+        float top = 0.86F;
+        RenderUtil.rect(pose, buffers, -0.34F, bottom, 0.34F, top, z + 0.002F, 0xFFE9E4DA, light);
+        float width = 0.68F / nozzles.length;
+        for (int i = 0; i < nozzles.length; i++) {
+            float x1 = -0.34F + i * width + 0.012F;
+            float x2 = x1 + width - 0.024F;
+            int color = (int) Long.parseLong(nozzles[i][1], 16);
+            boolean active = pump.isDispensing() && matches(pump.getDispProduct(), nozzles[i][0]);
+            // Support du pistolet
+            RenderUtil.rect(pose, buffers, x1, top - 0.2F, x2, top - 0.02F, z + 0.004F, color, light);
+            RenderUtil.text(pose, buffers, font, nozzles[i][0], (x1 + x2) / 2, top - 0.06F, z + 0.006F, 0.05F, 0xFFFFFF, 1, RenderUtil.FULL_BRIGHT);
+            // Pistolet (absent pendant qu'il sert)
+            if (!active) {
+                float cx = (x1 + x2) / 2;
+                RenderUtil.box(pose, buffers, cx - 0.03F, top - 0.38F, z + 0.004F, cx + 0.03F, top - 0.2F, z + 0.05F, RenderUtil.shade(color, 0.75F), light);
+                RenderUtil.box(pose, buffers, cx - 0.012F, bottom + 0.02F, z + 0.01F, cx + 0.012F, top - 0.38F, z + 0.035F, 0xFF222222, light);
+            }
+        }
+    }
+
+    private static boolean matches(String product, String nozzle) {
+        String p = product.toUpperCase(Locale.ROOT);
+        return switch (nozzle) {
+            case "E85" -> p.contains("E85") || p.contains("THANOL");
+            case "E10" -> p.contains("E10") || p.contains("95");
+            case "98" -> p.contains("98");
+            case "B7" -> p.contains("GAZOLE") || p.contains("B7") || p.contains("DIESEL");
+            default -> p.contains("LEC");
+        };
     }
 
     /** Coupe le texte pour qu'il tienne dans la largeur (en blocs) à cette taille. */

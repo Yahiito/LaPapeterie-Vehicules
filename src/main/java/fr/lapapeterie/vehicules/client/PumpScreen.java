@@ -94,26 +94,27 @@ public class PumpScreen extends Screen {
     private void initCustomer() {
         int y = top + 76;
         boolean mismatch = false;
+        // Bulles : uniquement les carburants que le moteur du véhicule accepte
+        List<Integer> usable = new ArrayList<>();
         for (int i = 0; i < state.products.size(); i++) {
-            PumpStatePacket.Product product = state.products.get(i);
-            final int index = i;
-            String suffix = switch (product.compat()) {
-                case PumpStatePacket.INCOMPATIBLE -> "  (incompatible)";
-                case PumpStatePacket.OTHER_FUEL -> "  (vidange nécessaire)";
-                default -> "";
-            };
-            if (product.compat() == PumpStatePacket.OTHER_FUEL) {
+            int compat = state.products.get(i).compat();
+            if (compat == PumpStatePacket.OTHER_FUEL) {
                 mismatch = true;
             }
-            String label = (i == selected ? "▶ " : "") + product.name() + " — " + MoneyFormat.format(product.price()) + "/" + product.unit() + suffix;
-            Button button = Button.builder(Component.literal(label), b -> {
-                selected = index;
-                update(state);
-            }).bounds(left + 10, y, WIDTH - 20, 18).build();
-            button.active = product.compat() != PumpStatePacket.INCOMPATIBLE && product.compat() != PumpStatePacket.NO_ENGINE;
-            addRenderableWidget(button);
-            y += 20;
+            if (compat != PumpStatePacket.INCOMPATIBLE && compat != PumpStatePacket.NO_ENGINE) {
+                usable.add(i);
+            }
         }
+        int bubble = 44;
+        int gap = 10;
+        int rowWidth = usable.size() * bubble + Math.max(0, usable.size() - 1) * gap;
+        int bx = left + (WIDTH - rowWidth) / 2;
+        for (int index : usable) {
+            PumpStatePacket.Product product = state.products.get(index);
+            addRenderableWidget(new FuelBubble(bx, y + 4, bubble, product, index));
+            bx += bubble + gap;
+        }
+        y += state.products.size() * 20;
 
         if (mismatch && state.hasVehicle) {
             addRenderableWidget(Button.builder(Component.literal("Vidanger le réservoir (" + state.tankLabel + ")"),
@@ -353,6 +354,70 @@ public class PumpScreen extends Screen {
                     "Distribution terminée — voir le ticket dans le chat.", false);
             rebuildWidgets();
         }
+    }
+
+    /** Bulle ronde de carburant : couleur du carburant, nom court, prix au-dessous. */
+    private final class FuelBubble extends net.minecraft.client.gui.components.AbstractButton {
+        private final PumpStatePacket.Product product;
+        private final int index;
+
+        FuelBubble(int x, int y, int size, PumpStatePacket.Product product, int index) {
+            super(x, y, size, size + 12, Component.literal(product.name()));
+            this.product = product;
+            this.index = index;
+        }
+
+        @Override
+        public void onPress() {
+            selected = index;
+            update(state);
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+            int size = getWidth();
+            int cx = getX() + size / 2;
+            int cy = getY() + size / 2;
+            int r = size / 2;
+            boolean chosen = selected == index;
+            int color = colorOf(product.name());
+            for (int dy = -r; dy <= r; dy++) {
+                int half = (int) Math.sqrt((double) r * r - dy * dy);
+                if (chosen || isHovered()) {
+                    g.fill(cx - half - 2, cy + dy, cx + half + 2, cy + dy + 1, chosen ? 0xFF111111 : 0xFF888888);
+                }
+                g.fill(cx - half, cy + dy, cx + half, cy + dy + 1, color);
+            }
+            String shortName = shortName(product.name());
+            g.drawCenteredString(font, shortName, cx, cy - 4, 0xFFFFFF);
+            g.drawCenteredString(font, MoneyFormat.format(product.price()), cx, getY() + size + 3, chosen ? 0x111111 : 0x444444);
+        }
+
+        @Override
+        protected void updateWidgetNarration(net.minecraft.client.gui.narration.NarrationElementOutput output) {
+            defaultButtonNarrationText(output);
+        }
+    }
+
+    private static String shortName(String name) {
+        String n = name.toUpperCase(Locale.ROOT);
+        if (n.contains("E85") || n.contains("THANOL")) return "E85";
+        if (n.contains("98")) return "98";
+        if (n.contains("E10") || n.contains("95")) return "E10";
+        if (n.contains("GAZOLE") || n.contains("DIESEL") || n.contains("B7")) return "B7";
+        if (n.contains("LEC")) return "⚡";
+        return name.length() > 4 ? name.substring(0, 4) : name;
+    }
+
+    private static int colorOf(String name) {
+        return switch (shortName(name)) {
+            case "E85" -> 0xFF1F6FD0;
+            case "E10" -> 0xFF2E9E3F;
+            case "98" -> 0xFF176B2A;
+            case "B7" -> 0xFFD9A514;
+            case "⚡" -> 0xFF19A7C9;
+            default -> 0xFF666666;
+        };
     }
 
     @Override

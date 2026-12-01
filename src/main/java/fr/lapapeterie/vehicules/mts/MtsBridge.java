@@ -183,15 +183,26 @@ public final class MtsBridge {
     private static int applyPlateTo(AEntityD_Definable<?> entity, String plate) {
         Set<String> fields = new LinkedHashSet<>();
         for (JSONText text : entity.text.keySet()) {
-            if (text.fieldName != null && isPlateField(text.fieldName)) {
+            if (text.fieldName != null) {
                 fields.add(text.fieldName);
             }
         }
+        int count = 0;
         for (String field : fields) {
-            entity.updateText(field, plate);
-            InterfaceManager.packetInterface.sendToAllClients(new PacketEntityTextChange(entity, field, plate));
+            String lower = field.toLowerCase(Locale.ROOT);
+            String value;
+            if (lower.contains("country") || lower.contains("pays")) {
+                value = "F";
+            } else if (lower.equals("code") || isPlateField(field)) {
+                value = plate;
+            } else {
+                continue;
+            }
+            entity.updateText(field, value);
+            InterfaceManager.packetInterface.sendToAllClients(new PacketEntityTextChange(entity, field, value));
+            count++;
         }
-        return fields.size();
+        return count;
     }
 
     private static boolean isPlateField(String fieldName) {
