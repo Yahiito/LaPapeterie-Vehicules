@@ -37,7 +37,9 @@ public final class ImmatCommands {
                 .then(Commands.argument("plaque", StringArgumentType.greedyString())
                         .executes(ImmatCommands::lookup)));
 
-        dispatcher.register(Commands.literal("mescartesgrises").executes(ImmatCommands::mine));
+        if (FinesCommands.playerCommandsEnabled()) {
+            dispatcher.register(Commands.literal("mescartesgrises").executes(ImmatCommands::mine));
+        }
     }
 
     private static int lookup(CommandContext<CommandSourceStack> ctx) {

@@ -40,6 +40,7 @@
 
 ### 📸 Radars automatiques
 - **Radar fixe** à poser au bord de la route, réglable par son propriétaire ou un admin : **limitation** (30 à 130 km/h, ou au pas de 5) et **portée** de détection.
+- Ne flashe que les véhicules **devant sa face avant** (faisceau de 60° de part et d'autre de son axe), jamais ceux qui sont derrière ou sur le côté.
 - Mesure la vitesse des véhicules Immersive Vehicles qui passent, avec la **marge technique française** (5 km/h jusqu'à 100 km/h, 5 % au-delà).
 - **Barème inspiré du barème français** (configurable) :
 
@@ -127,6 +128,8 @@ Placer les trois jars dans le dossier `mods/` **du serveur et des clients**. Les
 | `/amendes annuler <n°>` | 2 | Annule un avis. |
 | `/amendes police ajouter <joueur>` / `retirer <joueur>` | 2 | Gère les policiers (les opérateurs ont déjà tous les droits). |
 | `/amendes police liste` | 2 | Liste des policiers. |
+
+> **Avec MinePhone installé**, les commandes joueurs (`/amendes`, `/mescartesgrises`) sont désactivées : tout passe par l'appli du téléphone. Seules les commandes administrateur (permission 2) restent disponibles.
 
 Les commandes bancaires (`/solde`, `/virement`, `/eco ...`) sont fournies par *La Papeterie - Économie*.
 

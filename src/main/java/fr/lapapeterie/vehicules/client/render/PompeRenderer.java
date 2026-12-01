@@ -43,36 +43,18 @@ public class PompeRenderer implements BlockEntityRenderer<PompeBlockEntity> {
         RenderUtil.rect(pose, buffers, -0.32F, 1.30F, 0.32F, 1.79F, z + 0.001F, SCREEN, light);
 
         List<StationPrices.Display> display = pump.getDisplay();
-        String product;
-        long unitPrice;
-        String unit;
-        if (pump.isDispensing() || display.isEmpty()) {
-            product = pump.getDispProduct();
-            unitPrice = pump.getDispUnitPrice();
-            unit = pump.getDispUnit();
-        } else {
-            // Au repos : les carburants défilent toutes les 2 secondes
-            long time = pump.getLevel() == null ? 0 : pump.getLevel().getGameTime();
-            StationPrices.Display d = display.get((int) ((time / 40) % display.size()));
-            product = d.name();
-            unitPrice = d.price();
-            unit = d.unit();
-        }
         float tz = z + 0.003F;
-        if (!product.isEmpty()) {
-            RenderUtil.text(pose, buffers, font, fit(product.toUpperCase(Locale.ROOT), 0.36F, 0.07F), -0.29F, 1.765F, tz, 0.07F, 0xFFFFFF, 0, bright);
-            RenderUtil.text(pose, buffers, font, MoneyFormat.format(unitPrice) + "/" + unit, 0.29F, 1.765F, tz, 0.07F, LED, 2, bright);
-        }
+        // Montant et litres (le prix au litre est lisible dans le tableau en dessous)
         int valueColor = pump.isDispensing() ? LED : LED_DIM;
-        RenderUtil.text(pose, buffers, font, "MONTANT", -0.29F, 1.64F, tz, 0.05F, 0xA0A0A0, 0, bright);
-        RenderUtil.text(pose, buffers, font, MoneyFormat.format(pump.getDispAmount()), 0.29F, 1.665F, tz, 0.1F, valueColor, 2, bright);
-        RenderUtil.text(pose, buffers, font, pump.getDispUnit().equals("kWh") ? "KWH" : "LITRES", -0.29F, 1.47F, tz, 0.05F, 0xA0A0A0, 0, bright);
-        RenderUtil.text(pose, buffers, font, String.format(Locale.FRANCE, "%.2f", pump.getDispUnits()), 0.29F, 1.495F, tz, 0.1F, valueColor, 2, bright);
+        RenderUtil.text(pose, buffers, font, "MONTANT", -0.29F, 1.765F, tz, 0.045F, 0xA0A0A0, 0, bright);
+        RenderUtil.text(pose, buffers, font, MoneyFormat.format(pump.getDispAmount()), 0.29F, 1.71F, tz, 0.1F, valueColor, 2, bright);
+        RenderUtil.text(pose, buffers, font, pump.getDispUnit().equals("kWh") ? "KWH" : "LITRES", -0.29F, 1.575F, tz, 0.045F, 0xA0A0A0, 0, bright);
+        RenderUtil.text(pose, buffers, font, String.format(Locale.FRANCE, "%.2f", pump.getDispUnits()), 0.29F, 1.52F, tz, 0.1F, valueColor, 2, bright);
         if (pump.isDispensing() && (pump.getLevel() == null || pump.getLevel().getGameTime() / 10 % 2 == 0)) {
             RenderUtil.rect(pose, buffers, -0.29F, 1.33F, -0.25F, 1.37F, tz, 0xFF2FBF5A, bright);
         }
 
-        // Tableau des prix de la station
+        // Tableau des prix de la station (le carburant servi est surligné pendant le plein)
         if (!display.isEmpty()) {
             float top = 1.2F;
             float line = 0.075F;
@@ -81,6 +63,9 @@ public class PompeRenderer implements BlockEntityRenderer<PompeBlockEntity> {
                 RenderUtil.text(pose, buffers, font, fit(pump.getStationName().toUpperCase(Locale.ROOT), 0.6F, 0.05F), 0F, 1.88F, tz, 0.05F, 0xFFFFFF, 1, bright);
             }
             for (StationPrices.Display d : display) {
+                if (pump.isDispensing() && d.name().equals(pump.getDispProduct())) {
+                    RenderUtil.rect(pose, buffers, -0.31F, top - line + 0.012F, 0.31F, top + 0.012F, z + 0.002F, 0xFF1E5E2E, bright);
+                }
                 RenderUtil.text(pose, buffers, font, fit(d.name(), 0.38F, 0.055F), -0.29F, top, tz, 0.055F, 0xE0E0E0, 0, bright);
                 RenderUtil.text(pose, buffers, font, PriceBoardRenderer.ledPrice(d.price()), 0.29F, top, tz, 0.055F, LED, 2, bright);
                 top -= line;

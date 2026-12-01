@@ -16,6 +16,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.fml.ModList;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -35,8 +36,14 @@ import java.util.UUID;
 public final class FinesCommands {
     private FinesCommands() {}
 
+    /** Avec MinePhone, les joueurs passent par l'appli du téléphone : seules les commandes admin restent. */
+    public static boolean playerCommandsEnabled() {
+        return !ModList.get().isLoaded("minephone");
+    }
+
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("amendes")
+                .requires(s -> playerCommandsEnabled() || s.hasPermission(2))
                 .executes(ctx -> {
                     FineService.sendList(ctx.getSource().getPlayerOrException(), true, "", false);
                     return 1;
@@ -65,6 +72,9 @@ public final class FinesCommands {
     private static boolean police(CommandSourceStack source) {
         if (source.hasPermission(2)) {
             return true;
+        }
+        if (!playerCommandsEnabled()) {
+            return false;
         }
         return source.getEntity() instanceof ServerPlayer player && FineService.isPolice(player);
     }

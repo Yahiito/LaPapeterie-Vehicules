@@ -67,7 +67,7 @@ public final class FinesClient {
         if (minecraft.player != null) {
             minecraft.player.sendSystemMessage(Component.literal("✉ " + title + " : ").withStyle(ChatFormatting.GOLD)
                     .append(Component.literal(body).withStyle(ChatFormatting.WHITE))
-                    .append(Component.literal(phoneNotifier != null ? "  (appli Amendes)" : "  (/amendes)").withStyle(ChatFormatting.GRAY)));
+                    .append(Component.literal(phoneNotifier != null || net.minecraftforge.fml.ModList.get().isLoaded("minephone") ? "  (appli Amendes)" : "  (/amendes)").withStyle(ChatFormatting.GRAY)));
         }
         if (phoneNotifier != null) {
             try {
