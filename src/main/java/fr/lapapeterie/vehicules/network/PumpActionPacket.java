@@ -8,9 +8,9 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-/** Client → serveur : achat de carburant ou réglage des prix. */
+/** Client → serveur : faire le plein, l'arrêter, vidanger, ou régler les prix (gérant). */
 public class PumpActionPacket {
-    public enum Action { BUY, SAVE_PRICES }
+    public enum Action { BUY, STOP, DRAIN, SAVE_PRICES }
 
     public final BlockPos pos;
     public final Action action;
@@ -20,23 +20,31 @@ public class PumpActionPacket {
     public final boolean payByCard;
     public final long[] prices;
     public final String pin;
+    /** Nom de la station (réglage du totem). */
+    public final String text;
 
-    public PumpActionPacket(BlockPos pos, Action action, int productIndex, double quantity, boolean payByCard, long[] prices, String pin) {
-        this.pin = pin;
+    public PumpActionPacket(BlockPos pos, Action action, int productIndex, double quantity, boolean payByCard,
+                            long[] prices, String pin, String text) {
         this.pos = pos;
         this.action = action;
         this.productIndex = productIndex;
         this.quantity = quantity;
         this.payByCard = payByCard;
         this.prices = prices;
+        this.pin = pin;
+        this.text = text;
     }
 
     public static PumpActionPacket buy(BlockPos pos, int productIndex, double quantity, boolean payByCard, String pin) {
-        return new PumpActionPacket(pos, Action.BUY, productIndex, quantity, payByCard, new long[0], pin);
+        return new PumpActionPacket(pos, Action.BUY, productIndex, quantity, payByCard, new long[0], pin, "");
     }
 
-    public static PumpActionPacket savePrices(BlockPos pos, long[] prices) {
-        return new PumpActionPacket(pos, Action.SAVE_PRICES, -1, 0, false, prices, "");
+    public static PumpActionPacket simple(BlockPos pos, Action action) {
+        return new PumpActionPacket(pos, action, -1, 0, false, new long[0], "", "");
+    }
+
+    public static PumpActionPacket savePrices(BlockPos pos, long[] prices, String stationName) {
+        return new PumpActionPacket(pos, Action.SAVE_PRICES, -1, 0, false, prices, "", stationName);
     }
 
     public PumpActionPacket(FriendlyByteBuf buf) {
@@ -47,6 +55,7 @@ public class PumpActionPacket {
         payByCard = buf.readBoolean();
         prices = buf.readLongArray(null, 64);
         pin = buf.readUtf(8);
+        text = buf.readUtf(32);
     }
 
     public void encode(FriendlyByteBuf buf) {
@@ -57,6 +66,7 @@ public class PumpActionPacket {
         buf.writeBoolean(payByCard);
         buf.writeLongArray(prices);
         buf.writeUtf(pin, 8);
+        buf.writeUtf(text, 32);
     }
 
     public void handle(Supplier<NetworkEvent.Context> context) {

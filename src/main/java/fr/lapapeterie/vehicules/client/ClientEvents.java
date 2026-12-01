@@ -2,12 +2,14 @@ package fr.lapapeterie.vehicules.client;
 
 import fr.lapapeterie.vehicules.LaPapeterieVehicules;
 import fr.lapapeterie.vehicules.client.fines.FinesClient;
+import fr.lapapeterie.vehicules.client.render.PompeRenderer;
+import fr.lapapeterie.vehicules.client.render.PriceBoardRenderer;
+import fr.lapapeterie.vehicules.registry.ModBlockEntities;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 /** Initialisation côté client. */
 public final class ClientEvents {
@@ -18,19 +20,9 @@ public final class ClientEvents {
         private ModEvents() {}
 
         @SubscribeEvent
-        public static void onClientSetup(FMLClientSetupEvent event) {
-            if (ModList.get().isLoaded("minephone")) {
-                event.enqueueWork(() -> {
-                    try {
-                        // Chargé par réflexion : l'addon fonctionne sans MinePhone.
-                        Class.forName("fr.lapapeterie.vehicules.compat.minephone.MinePhoneCompat")
-                                .getMethod("init").invoke(null);
-                        LaPapeterieVehicules.LOGGER.info("MinePhone détecté : appli « Amendes » ajoutée au Store.");
-                    } catch (Throwable t) {
-                        LaPapeterieVehicules.LOGGER.warn("Intégration MinePhone impossible", t);
-                    }
-                });
-            }
+        public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+            event.registerBlockEntityRenderer(ModBlockEntities.POMPE.get(), PompeRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.TOTEM.get(), PriceBoardRenderer::new);
         }
     }
 

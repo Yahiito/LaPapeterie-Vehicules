@@ -27,13 +27,16 @@
 ## ✨ Fonctionnalités
 
 ### ⛽ Station-service
-- **Pompe à essence** à poser : elle détecte le véhicule Immersive Vehicles le plus proche (8 blocs par défaut).
-- Écran de pompe avec le **modèle**, la **plaque** et la **jauge du réservoir** du véhicule.
-- Plusieurs carburants : **Gazole, SP95-E10, SP98, E85, recharge électrique** (liste entièrement configurable, liée aux carburants d'Immersive Vehicles).
-- Quantité au choix (`+5`, `+10`, montant libre) ou **le plein**, avec une **estimation du prix** avant de payer.
-- Paiement **par carte bancaire (avec code)** ou **en espèces** (monnaie rendue), via *La Papeterie - Économie*.
-- Vérifications réalistes : moteur incompatible avec le carburant, réservoir qui contient déjà un autre carburant, réservoir plein...
-- **Espace gérant** (accroupi + clic droit) : le joueur qui a posé la pompe fixe **ses propres prix** et suit son **chiffre d'affaires**. Chaque vente est **créditée sur son compte en banque** : on peut ouvrir et gérer sa propre station.
+- **Pompe à essence** de 2 blocs de haut, avec un **écran animé** : prix au litre, **montant et litres qui défilent pendant le plein**, et le tableau des prix de la station. Au repos, l'écran fait défiler les carburants.
+- **Totem de prix** de 2 × 5 blocs (mât orange, enseigne au nom de la station, une ligne lumineuse par carburant façon « 1.820 »).
+- **Prix par station** : les pompes d'un gérant à moins de 48 blocs de son totem utilisent les prix du totem. Si un prix change, au totem ou depuis n'importe quelle pompe, **le totem et toutes les pompes de la station se mettent à jour** immédiatement. Sans totem, une pompe garde ses propres prix.
+- La pompe détecte le véhicule Immersive Vehicles le plus proche (8 blocs par défaut) et affiche son **modèle**, sa **plaque** et sa **jauge**, avec le nom du carburant contenu (SP95, Gazole... ou « Lave » pour le carburant de base d'Immersive Vehicles).
+- Carburants **Gazole, SP95-E10, SP98, E85, recharge électrique** (configurables). Les carburants que le moteur n'accepte pas sont grisés.
+- **Plein progressif** (1,5 L/s par défaut), arrêtable à tout moment ; on paie **uniquement ce qui a été servi** :
+  - **par carte** : carte et code vérifiés avant de servir, montant réel débité à la fin ;
+  - **en espèces** : l'estimation est réglée d'avance et la monnaie est rendue à la fin.
+- **Vidange** du réservoir quand il contient un autre carburant (par exemple de la lave).
+- **Espace gérant** (accroupi + clic droit sur une pompe, ou clic droit sur son totem) : prix de la station, **nom de la station** (totem) et **chiffre d'affaires**. Chaque vente est **créditée sur le compte du gérant**.
 
 ### 📸 Radars automatiques
 - **Radar fixe** à poser au bord de la route, réglable par son propriétaire ou un admin : **limitation** (30 à 130 km/h, ou au pas de 5) et **portée** de détection.
@@ -63,7 +66,7 @@
   - **désigner le conducteur** : la désignation est **vérifiée**, elle n'est acceptée que si le joueur désigné était vraiment au volant. L'avis lui est alors transmis.
 - **Délais** (configurables, en heures réelles) : 7 jours pour payer ou désigner, puis l'amende est **majorée**, puis **prélevée automatiquement** 7 jours plus tard (le compte peut devenir négatif).
 - **Police et admins** : liste des impayés avec leur ancienneté et leur échéance, détail avec le conducteur réel, attribution des avis « à identifier ». Les admins peuvent **ajouter du délai** ou **annuler** un avis.
-- **Avec [MinePhone](#-prérequis-et-installation)** : appli **« Amendes »** (éditeur ANTAI) à installer depuis le **Store** du téléphone (catégorie Utilitaires), avec **notifications** à chaque nouvel avis. **Sans MinePhone** : la même interface s'ouvre avec la commande `/amendes`.
+- **Avec MinePhone** : l'appli **« Amendes »** est fournie par MinePhone lui-même, qui s'appuie sur l'API [`AmendesClientApi`](src/main/java/fr/lapapeterie/vehicules/api/AmendesClientApi.java) de cet addon (notifications à chaque nouvel avis). **Sans MinePhone** : la même interface s'ouvre avec la commande `/amendes`.
 
 ### 🪪 Carte grise (certificat d'immatriculation)
 - **Borne de la préfecture** : elle liste les véhicules garés à proximité.
@@ -131,7 +134,7 @@ Les commandes bancaires (`/solde`, `/virement`, `/eco ...`) sont fournies par *L
 
 Fichier : `<monde>/serverconfig/lapapeterie_vehicules-server.toml`
 
-**Station** : `carburants` (liste `"Nom|fluide|prix|unité"`), `mbParLitre` (1000 mB = 1 L par défaut), `porteePompe`.
+**Station** : `carburants` (liste `"Nom|fluide|prix|unité"`), `mbParLitre` (1000 mB = 1 L par défaut), `porteePompe`, `debitParSeconde` (1,5), `rayonStation` (48 blocs).
 
 ```toml
 carburants = [
@@ -170,7 +173,7 @@ cd LaPapeterie-Vehicules && ./gradlew build
 
 Immersive Vehicles est récupéré automatiquement depuis CurseForge (via [CurseMaven](https://www.cursemaven.com/)), uniquement pour la compilation.
 
-**Appli MinePhone (optionnelle)** : déposez `minephone-1.4.0.jar` dans [`libs/`](libs/README.md) pour compiler l'appli « Amendes » du téléphone. Sans ce jar, l'addon compile quand même : seule l'appli est omise, les avis restent accessibles avec `/amendes`.
+**Tester avec MinePhone** : déposez `minephone-1.4.0.jar` et `mcef-forge-2.1.6-1.20.1.jar` dans [`libs/`](libs/README.md) ; ils sont alors chargés par `runClient` (jamais inclus dans le jar de l'addon).
 
 ## 🔧 Fonctionnement technique
 

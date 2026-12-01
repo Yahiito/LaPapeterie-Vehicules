@@ -2,8 +2,12 @@ package fr.lapapeterie.vehicules.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,6 +45,14 @@ public abstract class OwnedBlockEntity extends BlockEntity {
         return player.hasPermissions(2) || (owner != null && owner.equals(player.getUUID()));
     }
 
+    /** Sauvegarde et renvoie les données aux clients (afficheurs). */
+    public void sync() {
+        setChanged();
+        if (level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
@@ -55,5 +67,16 @@ public abstract class OwnedBlockEntity extends BlockEntity {
         super.load(tag);
         owner = tag.hasUUID("Proprietaire") ? tag.getUUID("Proprietaire") : null;
         ownerName = tag.getString("ProprietaireNom");
+    }
+
+    @Override
+    public CompoundTag getUpdateTag() {
+        return saveWithoutMetadata();
+    }
+
+    @Nullable
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 }

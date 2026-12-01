@@ -3,6 +3,8 @@
   "block.lapapeterie_vehicules.pompe_a_essence": "Fuel Pump",
   "block.lapapeterie_vehicules.radar_fixe": "Speed Camera",
   "block.lapapeterie_vehicules.borne_prefecture": "Vehicle Registration Kiosk",
+  "block.lapapeterie_vehicules.totem_prix": "Fuel Price Sign",
+  "block.lapapeterie_vehicules.partie_structure": "Station Structure",
   "item.lapapeterie_vehicules.carte_grise": "Registration Certificate",
   "item.lapapeterie_vehicules.radar_mobile": "Laser Speed Gun"
 }

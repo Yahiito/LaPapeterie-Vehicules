@@ -17,6 +17,8 @@ public final class VehiclesConfig {
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> FUEL_PRODUCTS;
     public static final ForgeConfigSpec.IntValue MB_PER_LITRE;
     public static final ForgeConfigSpec.DoubleValue PUMP_RANGE;
+    public static final ForgeConfigSpec.DoubleValue FUEL_FLOW;
+    public static final ForgeConfigSpec.IntValue STATION_RADIUS;
 
     // Carte grise
     public static final ForgeConfigSpec.DoubleValue REGISTRATION_PRICE;
@@ -62,6 +64,10 @@ public final class VehiclesConfig {
                 .defineInRange("mbParLitre", 1000, 1, 1_000_000);
         PUMP_RANGE = b.comment("Distance maximale (en blocs) entre la pompe et le véhicule à remplir.")
                 .defineInRange("porteePompe", 8.0, 2.0, 32.0);
+        FUEL_FLOW = b.comment("Débit des pompes, en litres (ou kWh) par seconde. Le plein se fait progressivement.")
+                .defineInRange("debitParSeconde", 1.5, 0.1, 100.0);
+        STATION_RADIUS = b.comment("Rayon (blocs) dans lequel les pompes d'un gérant utilisent les prix de son totem.")
+                .defineInRange("rayonStation", 48, 4, 256);
         b.pop();
 
         b.comment("Préfecture et carte grise").push("prefecture");

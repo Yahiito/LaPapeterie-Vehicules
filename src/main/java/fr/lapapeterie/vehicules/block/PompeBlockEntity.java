@@ -2,31 +2,80 @@ package fr.lapapeterie.vehicules.block;
 
 import fr.lapapeterie.vehicules.config.VehiclesConfig;
 import fr.lapapeterie.vehicules.registry.ModBlockEntities;
+import fr.lapapeterie.vehicules.service.PumpService;
+import fr.lapapeterie.vehicules.station.StationPrices;
+import fr.lapapeterie.vehicules.station.StationRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
-/** Données d'une pompe : gérant et prix au litre fixés par lui. */
+/**
+ * Pompe : prix (ceux du totem de la station s'il y en a un, sinon les siens),
+ * distribution progressive et afficheur synchronisé avec les clients.
+ */
 public class PompeBlockEntity extends OwnedBlockEntity {
-    /** Prix personnalisés (centimes par unité), par nom de carburant. */
-    private final Map<String, Long> prices = new HashMap<>();
-    /** Chiffre d'affaires cumulé de la pompe (centimes). */
+    /** Distribution en cours (côté serveur uniquement). */
+    public static final class Session {
+        public UUID player;
+        public String playerName;
+        public boolean byCard;
+        @Nullable
+        public UUID cardOwner;
+        public long prepaidCash;
+        public UUID vehicle;
+        public String product;
+        public String fluid;
+        public String unit;
+        public long unitPrice;
+        public double targetMb;
+        public double dispensedMb;
+        public int mbPerUnit;
+    }
+
+    private final StationPrices ownPrices = new StationPrices();
     private long turnover;
+    @Nullable
+    private Session session;
+
+    // ---- Afficheur (synchronisé)
+    private List<StationPrices.Display> display = new ArrayList<>();
+    private String stationName = "";
+    private boolean dispActive;
+    private String dispProduct = "";
+    private String dispUnit = "L";
+    private long dispUnitPrice;
+    private double dispUnits;
+    private long dispAmount;
+
+    private int ticks;
+    private boolean dirtyDisplay;
 
     public PompeBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.POMPE.get(), pos, state);
     }
 
-    public long getPrice(VehiclesConfig.FuelProduct product) {
-        return prices.getOrDefault(product.name(), product.defaultPriceCents());
+    // ------------------------------------------------------------------ Prix
+
+    @Nullable
+    public PriceBoardBlockEntity totem() {
+        return level == null || level.isClientSide ? null : StationRegistry.totemFor(this);
     }
 
-    public void setPrice(String productName, long cents) {
-        prices.put(productName, Math.max(0, cents));
-        setChanged();
+    /** Prix en vigueur : ceux du totem de la station, sinon ceux de la pompe. */
+    public StationPrices prices() {
+        PriceBoardBlockEntity totem = totem();
+        return totem != null ? totem.prices() : ownPrices;
+    }
+
+    public long getPrice(VehiclesConfig.FuelProduct product) {
+        return prices().get(product);
     }
 
     public long getTurnover() {
@@ -38,23 +87,167 @@ public class PompeBlockEntity extends OwnedBlockEntity {
         setChanged();
     }
 
+    /** Met à jour les prix affichés (appelé après un changement au totem ou à la pompe). */
+    public void refreshDisplay() {
+        PriceBoardBlockEntity totem = totem();
+        List<StationPrices.Display> list = (totem != null ? totem.prices() : ownPrices).displayList();
+        String name = totem != null ? totem.getStationName() : "";
+        if (!list.equals(display) || !name.equals(stationName)) {
+            display = list;
+            stationName = name;
+            sync();
+        }
+    }
+
+    // ------------------------------------------------------------- Session
+
+    @Nullable
+    public Session getSession() {
+        return session;
+    }
+
+    public void startSession(Session newSession) {
+        session = newSession;
+        dispActive = true;
+        dispProduct = newSession.product;
+        dispUnit = newSession.unit;
+        dispUnitPrice = newSession.unitPrice;
+        dispUnits = 0;
+        dispAmount = 0;
+        sync();
+    }
+
+    /** Valeurs de l'afficheur pendant la distribution. */
+    public void updateDispense(double units, long amount) {
+        dispUnits = units;
+        dispAmount = amount;
+        dirtyDisplay = true;
+    }
+
+    public void endSession() {
+        session = null;
+        dispActive = false;
+        sync();
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, PompeBlockEntity pump) {
+        pump.ticks++;
+        if (pump.session != null) {
+            PumpService.tickSession(pump, pump.session);
+        }
+        if (pump.dirtyDisplay && pump.ticks % 2 == 0) {
+            pump.dirtyDisplay = false;
+            pump.sync();
+        }
+        if (pump.ticks % 100 == 0) {
+            pump.refreshDisplay();
+        }
+    }
+
+    // --------------------------------------------------------- Afficheur (client)
+
+    public List<StationPrices.Display> getDisplay() {
+        return display;
+    }
+
+    public String getStationName() {
+        return stationName;
+    }
+
+    public boolean isDispensing() {
+        return dispActive;
+    }
+
+    public String getDispProduct() {
+        return dispProduct;
+    }
+
+    public String getDispUnit() {
+        return dispUnit;
+    }
+
+    public long getDispUnitPrice() {
+        return dispUnitPrice;
+    }
+
+    public double getDispUnits() {
+        return dispUnits;
+    }
+
+    public long getDispAmount() {
+        return dispAmount;
+    }
+
+    // ---------------------------------------------------------------- Cycle de vie
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null && !level.isClientSide) {
+            StationRegistry.addPump(level, worldPosition);
+            display = prices().displayList();
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        if (level != null && !level.isClientSide) {
+            StationRegistry.removePump(level, worldPosition);
+            if (session != null) {
+                PumpService.finishSession(this, session, "Distribution interrompue.");
+            }
+        }
+        super.setRemoved();
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        if (level != null && !level.isClientSide) {
+            StationRegistry.removePump(level, worldPosition);
+            if (session != null) {
+                PumpService.finishSession(this, session, "Distribution interrompue.");
+            }
+        }
+        super.onChunkUnloaded();
+    }
+
+    @Override
+    public AABB getRenderBoundingBox() {
+        return new AABB(worldPosition).expandTowards(0, 1, 0);
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        CompoundTag priceTag = new CompoundTag();
-        prices.forEach(priceTag::putLong);
-        tag.put("Prix", priceTag);
+        tag.put("Prix", ownPrices.save());
         tag.putLong("ChiffreAffaires", turnover);
+        tag.put("Affichage", StationPrices.saveDisplay(display));
+        tag.putString("NomStation", stationName);
+        tag.putBoolean("EnCours", dispActive);
+        tag.putString("Produit", dispProduct);
+        tag.putString("Unite", dispUnit);
+        tag.putLong("PrixUnitaire", dispUnitPrice);
+        tag.putDouble("Quantite", dispUnits);
+        tag.putLong("Montant", dispAmount);
     }
 
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        prices.clear();
-        CompoundTag priceTag = tag.getCompound("Prix");
-        for (String key : priceTag.getAllKeys()) {
-            prices.put(key, priceTag.getLong(key));
-        }
+        ownPrices.load(tag.getCompound("Prix"));
         turnover = tag.getLong("ChiffreAffaires");
+        display = StationPrices.loadDisplay(tag, "Affichage");
+        stationName = tag.getString("NomStation");
+        dispActive = tag.getBoolean("EnCours");
+        dispProduct = tag.getString("Produit");
+        dispUnit = tag.contains("Unite") ? tag.getString("Unite") : "L";
+        dispUnitPrice = tag.getLong("PrixUnitaire");
+        dispUnits = tag.getDouble("Quantite");
+        dispAmount = tag.getLong("Montant");
+    }
+
+    /** Prix propres à la pompe (utilisés seulement sans totem). */
+    public StationPrices ownPrices() {
+        return ownPrices;
     }
 }

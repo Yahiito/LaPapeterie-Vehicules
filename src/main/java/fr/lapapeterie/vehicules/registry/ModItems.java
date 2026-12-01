@@ -14,6 +14,8 @@ public final class ModItems {
 
     public static final RegistryObject<Item> POMPE = ITEMS.register("pompe_a_essence",
             () -> new BlockItem(ModBlocks.POMPE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> TOTEM = ITEMS.register("totem_prix",
+            () -> new BlockItem(ModBlocks.TOTEM.get(), new Item.Properties()));
     public static final RegistryObject<Item> RADAR = ITEMS.register("radar_fixe",
             () -> new BlockItem(ModBlocks.RADAR.get(), new Item.Properties()));
     public static final RegistryObject<Item> PREFECTURE = ITEMS.register("borne_prefecture",

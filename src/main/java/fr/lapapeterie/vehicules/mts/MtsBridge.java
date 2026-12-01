@@ -155,6 +155,11 @@ public final class MtsBridge {
         return vehicle.fuelTank.fill(fluid, EntityFluidTank.WILDCARD_FLUID_MOD, amount, false);
     }
 
+    /** Vide entièrement le réservoir (vidange). Renvoie la quantité retirée (mB). */
+    public static double drainAll(EntityVehicleF_Physics vehicle) {
+        return vehicle.fuelTank.drain("", EntityFluidTank.WILDCARD_FLUID_MOD, vehicle.fuelTank.getFluidLevel(), true);
+    }
+
     /** Remplit le réservoir (synchronisé automatiquement avec les clients par MTS). */
     public static double fill(EntityVehicleF_Physics vehicle, String fluid, double amount) {
         return vehicle.fuelTank.fill(fluid, EntityFluidTank.WILDCARD_FLUID_MOD, amount, true);

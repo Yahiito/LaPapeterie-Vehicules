@@ -12,7 +12,7 @@ public final class ClientPacketHandler {
     public static void handlePump(PumpStatePacket packet) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.screen instanceof PumpScreen screen && screen.getPos().equals(packet.pos)
-                && screen.isConfig() == packet.config) {
+                && screen.isConfig() == packet.isConfig()) {
             screen.update(packet);
         } else {
             minecraft.setScreen(new PumpScreen(packet));

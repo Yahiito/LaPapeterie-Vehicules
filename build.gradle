@@ -54,13 +54,9 @@ repositories {
     flatDir { dirs 'libs' }
 }
 
-// Intégration MinePhone (optionnelle) : compilée seulement si le jar est présent dans libs/.
+// MinePhone + MCEF (optionnels) : seulement pour tester l'intégration téléphone avec runClient.
 def minephoneJar = file("libs/minephone-${minephone_version}.jar")
 def mcefJar = file("libs/mcef-forge-${mcef_version}.jar")
-if (!minephoneJar.exists()) {
-    sourceSets.main.java.exclude 'fr/lapapeterie/vehicules/compat/minephone/**'
-    logger.lifecycle("MinePhone absent de libs/ : l'appli « Amendes » du téléphone ne sera pas compilée.")
-}
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
@@ -71,13 +67,10 @@ dependencies {
     // La Papeterie - Économie
     implementation fg.deobf("fr.lapapeterie:lapapeterie_economie:${economie_version}")
 
-    // MinePhone : uniquement pour compiler l'appli « Amendes » (et la tester avec runClient si MCEF est là aussi)
-    if (minephoneJar.exists()) {
-        compileOnly fg.deobf("local:minephone:${minephone_version}")
-        if (mcefJar.exists()) {
-            runtimeOnly fg.deobf("local:minephone:${minephone_version}")
-            runtimeOnly fg.deobf("local:mcef-forge:${mcef_version}")
-        }
+    // MinePhone (avec son appli « Amendes ») : uniquement à l'exécution pour les tests, jamais inclus.
+    if (minephoneJar.exists() && mcefJar.exists()) {
+        runtimeOnly fg.deobf("local:minephone:${minephone_version}")
+        runtimeOnly fg.deobf("local:mcef-forge:${mcef_version}")
     }
 }
 

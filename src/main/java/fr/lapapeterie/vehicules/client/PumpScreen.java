@@ -2,9 +2,11 @@ package fr.lapapeterie.vehicules.client;
 
 import fr.lapapeterie.economie.client.PinField;
 import fr.lapapeterie.economie.money.MoneyFormat;
+import fr.lapapeterie.vehicules.block.PompeBlockEntity;
 import fr.lapapeterie.vehicules.network.ModNetwork;
 import fr.lapapeterie.vehicules.network.PumpActionPacket;
 import fr.lapapeterie.vehicules.network.PumpStatePacket;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -16,17 +18,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Écran de la pompe : faire le plein (client) ou régler les prix (gérant). */
+/** Écran de la pompe : faire le plein (client) ou régler les prix de la station (gérant). */
 public class PumpScreen extends Screen {
     private static final int WIDTH = 300;
-    private static final int HEIGHT = 270;
+    private static final int HEIGHT = 280;
 
     private PumpStatePacket state;
     private int selected = -1;
     private String quantityText = "";
+    private String pinText = "";
     private EditBox quantityBox;
     private EditBox pinBox;
-    private String pinText = "";
+    private EditBox nameBox;
     private final List<EditBox> priceBoxes = new ArrayList<>();
     private int left;
     private int top;
@@ -41,7 +44,7 @@ public class PumpScreen extends Screen {
     }
 
     public boolean isConfig() {
-        return state.config;
+        return state.isConfig();
     }
 
     public void update(PumpStatePacket newState) {
@@ -62,28 +65,61 @@ public class PumpScreen extends Screen {
         priceBoxes.clear();
         quantityBox = null;
         pinBox = null;
+        nameBox = null;
         addRenderableWidget(Button.builder(Component.literal("✕"), b -> onClose())
                 .bounds(left + WIDTH - 18, top + 3, 14, 14).build());
-        if (state.config) {
+        if (state.isConfig()) {
             initConfig();
+        } else if (state.sessionActive) {
+            initSession();
         } else {
             initCustomer();
         }
     }
 
-    // ------------------------------------------------------------- Client
+    private void send(PumpActionPacket packet) {
+        ModNetwork.sendToServer(packet);
+    }
+
+    // -------------------------------------------------------------- Client
+
+    private void initSession() {
+        if (state.sessionMine) {
+            addRenderableWidget(Button.builder(Component.literal("Arrêter la distribution"),
+                            b -> send(PumpActionPacket.simple(state.pos, PumpActionPacket.Action.STOP)))
+                    .bounds(left + 10, top + 170, WIDTH - 20, 20).build());
+        }
+    }
 
     private void initCustomer() {
-        int y = top + 74;
+        int y = top + 76;
+        boolean mismatch = false;
         for (int i = 0; i < state.products.size(); i++) {
             PumpStatePacket.Product product = state.products.get(i);
             final int index = i;
-            String label = (i == selected ? "▶ " : "") + product.name() + " — " + MoneyFormat.format(product.price()) + "/" + product.unit();
-            addRenderableWidget(Button.builder(Component.literal(label), b -> {
+            String suffix = switch (product.compat()) {
+                case PumpStatePacket.INCOMPATIBLE -> "  (incompatible)";
+                case PumpStatePacket.OTHER_FUEL -> "  (vidange nécessaire)";
+                default -> "";
+            };
+            if (product.compat() == PumpStatePacket.OTHER_FUEL) {
+                mismatch = true;
+            }
+            String label = (i == selected ? "▶ " : "") + product.name() + " — " + MoneyFormat.format(product.price()) + "/" + product.unit() + suffix;
+            Button button = Button.builder(Component.literal(label), b -> {
                 selected = index;
                 update(state);
-            }).bounds(left + 10, y, WIDTH - 20, 18).build());
+            }).bounds(left + 10, y, WIDTH - 20, 18).build();
+            button.active = product.compat() != PumpStatePacket.INCOMPATIBLE && product.compat() != PumpStatePacket.NO_ENGINE;
+            addRenderableWidget(button);
             y += 20;
+        }
+
+        if (mismatch && state.hasVehicle) {
+            addRenderableWidget(Button.builder(Component.literal("Vidanger le réservoir (" + state.tankLabel + ")"),
+                            b -> send(PumpActionPacket.simple(state.pos, PumpActionPacket.Action.DRAIN)))
+                    .bounds(left + 10, y, WIDTH - 20, 16).build());
+            y += 18;
         }
 
         y += 4;
@@ -146,13 +182,20 @@ public class PumpScreen extends Screen {
             return;
         }
         pinText = pin;
-        ModNetwork.sendToServer(PumpActionPacket.buy(state.pos, selected, parseQuantity(), byCard, byCard ? pin : ""));
+        send(PumpActionPacket.buy(state.pos, selected, parseQuantity(), byCard, byCard ? pin : ""));
     }
 
     // -------------------------------------------------------------- Gérant
 
     private void initConfig() {
-        int y = top + 52;
+        int y = top + 56;
+        if (state.mode == PumpStatePacket.Mode.CONFIG_TOTEM) {
+            nameBox = new EditBox(font, left + WIDTH - 150, top + 36, 140, 16, Component.literal("Nom"));
+            nameBox.setMaxLength(20);
+            nameBox.setValue(state.stationName);
+            addRenderableWidget(nameBox);
+            y += 8;
+        }
         for (PumpStatePacket.Product product : state.products) {
             EditBox box = new EditBox(font, left + WIDTH - 90, y, 80, 16, Component.literal(product.name()));
             box.setMaxLength(10);
@@ -166,7 +209,7 @@ public class PumpScreen extends Screen {
             for (int i = 0; i < prices.length; i++) {
                 prices[i] = MoneyFormat.parse(priceBoxes.get(i).getValue());
             }
-            ModNetwork.sendToServer(PumpActionPacket.savePrices(state.pos, prices));
+            send(PumpActionPacket.savePrices(state.pos, prices, nameBox == null ? "" : nameBox.getValue()));
         }).bounds(left + 10, top + HEIGHT - 44, WIDTH - 20, 20).build());
     }
 
@@ -178,21 +221,21 @@ public class PumpScreen extends Screen {
         graphics.fill(left - 2, top - 2, left + WIDTH + 2, top + HEIGHT + 2, 0xFF1C1F23);
         graphics.fill(left, top, left + WIDTH, top + HEIGHT, 0xFFECEFF2);
         graphics.fill(left, top, left + WIDTH, top + 20, 0xFFC8102E);
-        String title = state.config ? "Station-service — Espace gérant" : "Station-service";
+        String title = switch (state.mode) {
+            case CONFIG_TOTEM -> "Totem de la station — prix";
+            case CONFIG_PUMP -> "Station-service — Espace gérant";
+            default -> state.stationName.isEmpty() ? "Station-service" : "Station " + state.stationName;
+        };
         graphics.drawString(font, title, left + 8, top + 6, 0xFFFFFF, false);
         if (!state.ownerName.isEmpty()) {
             String owner = "Gérant : " + state.ownerName;
             graphics.drawString(font, owner, left + WIDTH - 24 - font.width(owner), top + 6, 0xFFD6DC, false);
         }
 
-        if (state.config) {
-            graphics.drawString(font, "Prix de vente par unité (en €)", left + 10, top + 28, 0x333333, false);
-            graphics.drawString(font, "Chiffre d'affaires : " + MoneyFormat.format(state.turnover), left + 10, top + 38, 0x1F7A3A, false);
-            int y = top + 56;
-            for (PumpStatePacket.Product product : state.products) {
-                graphics.drawString(font, product.name() + " (€/" + product.unit() + ")", left + 10, y, 0x222222, false);
-                y += 22;
-            }
+        if (state.isConfig()) {
+            renderConfig(graphics);
+        } else if (state.sessionActive) {
+            renderSession(graphics);
         } else {
             renderCustomer(graphics);
         }
@@ -204,16 +247,31 @@ public class PumpScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
-    private void renderCustomer(GuiGraphics graphics) {
-        // Afficheur du véhicule
-        graphics.fill(left + 8, top + 24, left + WIDTH - 8, top + 68, 0xFF111416);
+    private void renderConfig(GuiGraphics graphics) {
+        String info = state.mode == PumpStatePacket.Mode.CONFIG_TOTEM
+                ? "Prix de toute la station (totem + pompes) en €"
+                : state.linked ? "Prix de la station (totem)" : "Prix de cette pompe (pas de totem à proximité)";
+        graphics.drawString(font, info, left + 10, top + 26, 0x333333, false);
+        if (state.mode == PumpStatePacket.Mode.CONFIG_TOTEM) {
+            graphics.drawString(font, "Nom de la station", left + 10, top + 40, 0x222222, false);
+        }
+        graphics.drawString(font, "Chiffre d'affaires : " + MoneyFormat.format(state.turnover), left + 10,
+                top + HEIGHT - 58, 0x1F7A3A, false);
+        int y = top + 60 + (state.mode == PumpStatePacket.Mode.CONFIG_TOTEM ? 8 : 0);
+        for (PumpStatePacket.Product product : state.products) {
+            graphics.drawString(font, product.name() + " (€/" + product.unit() + ")", left + 10, y, 0x222222, false);
+            y += 22;
+        }
+    }
+
+    private void renderVehicle(GuiGraphics graphics) {
+        graphics.fill(left + 8, top + 24, left + WIDTH - 8, top + 70, 0xFF111416);
         if (!state.hasVehicle) {
-            graphics.drawCenteredString(font, "Approchez votre véhicule de la pompe", left + WIDTH / 2, top + 40, 0xF0B429);
+            graphics.drawCenteredString(font, "Approchez votre véhicule de la pompe", left + WIDTH / 2, top + 42, 0xF0B429);
             return;
         }
         String plate = state.plate.isEmpty() ? "SANS PLAQUE" : state.plate;
         graphics.drawString(font, font.plainSubstrByWidth(state.vehicleName, WIDTH - 110), left + 12, top + 28, 0xF0B429, false);
-        // Plaque façon française (bandes bleues)
         int px = left + WIDTH - 88;
         graphics.fill(px, top + 26, px + 76, top + 38, 0xFFFFFFFF);
         graphics.fill(px, top + 26, px + 7, top + 38, 0xFF1F3E8C);
@@ -223,29 +281,78 @@ public class PumpScreen extends Screen {
         double unit = Math.max(1, state.mbPerUnit);
         double level = state.level / unit;
         double capacity = state.capacity / unit;
-        String tank = String.format(Locale.FRANCE, "Réservoir : %.1f / %.1f", level, capacity)
-                + (state.fluid.isEmpty() ? " (vide)" : " (" + state.fluid + ")");
-        graphics.drawString(font, tank, left + 12, top + 42, 0xFFFFFF, false);
+        String tank = String.format(Locale.FRANCE, "Réservoir : %.1f / %.1f L — %s", level, capacity, state.tankLabel);
+        graphics.drawString(font, font.plainSubstrByWidth(tank, WIDTH - 24), left + 12, top + 43, 0xFFFFFF, false);
         int barWidth = WIDTH - 24;
-        graphics.fill(left + 12, top + 54, left + 12 + barWidth, top + 62, 0xFF333333);
+        graphics.fill(left + 12, top + 56, left + 12 + barWidth, top + 64, 0xFF333333);
         int filled = capacity <= 0 ? 0 : (int) (barWidth * Math.min(1, level / capacity));
-        graphics.fill(left + 12, top + 54, left + 12 + filled, top + 62, 0xFF2FBF5A);
+        graphics.fill(left + 12, top + 56, left + 12 + filled, top + 64, 0xFF2FBF5A);
+    }
 
-        // Estimation
-        int estimateY = top + 74 + state.products.size() * 20 + 4 + 24 + 24;
+    private void renderCustomer(GuiGraphics graphics) {
+        renderVehicle(graphics);
+        int extra = 0;
+        for (PumpStatePacket.Product product : state.products) {
+            if (product.compat() == PumpStatePacket.OTHER_FUEL) {
+                extra = 18;
+                break;
+            }
+        }
+        int estimateY = top + 76 + state.products.size() * 20 + extra + 4 + 24 + 24;
         if (selected >= 0 && selected < state.products.size()) {
             PumpStatePacket.Product product = state.products.get(selected);
+            double unit = Math.max(1, state.mbPerUnit);
+            double space = Math.max(0, (state.capacity - state.level) / unit);
             double quantity = parseQuantity();
-            double space = Math.max(0, capacity - level);
             double served = quantity <= 0 ? space : Math.min(quantity, space);
             long estimate = Math.round(served * product.price());
-            graphics.drawString(font, String.format(Locale.FRANCE, "Estimation : %.2f %s = %s", served, product.unit(),
-                    MoneyFormat.format(estimate)), left + 10, estimateY, 0x222222, false);
+            graphics.drawString(font, String.format(Locale.FRANCE, "Estimation : %.2f %s = %s (payé au litre servi)",
+                    served, product.unit(), MoneyFormat.format(estimate)), left + 10, estimateY, 0x222222, false);
         } else {
             graphics.drawString(font, "Choisissez un carburant", left + 10, estimateY, 0x777777, false);
         }
         String wallet = "Liquide : " + MoneyFormat.format(state.cash) + (state.hasCard ? "  |  Carte : OK" : "  |  Pas de carte");
         graphics.drawString(font, wallet, left + 10, estimateY + 11, 0x555555, false);
+    }
+
+    private void renderSession(GuiGraphics graphics) {
+        renderVehicle(graphics);
+        PompeBlockEntity pump = Minecraft.getInstance().level != null
+                && Minecraft.getInstance().level.getBlockEntity(state.pos) instanceof PompeBlockEntity p ? p : null;
+        int y = top + 82;
+        graphics.fill(left + 30, y, left + WIDTH - 30, y + 78, 0xFF0A0C0D);
+        if (pump == null) {
+            return;
+        }
+        int cx = left + WIDTH / 2;
+        graphics.drawCenteredString(font, pump.getDispProduct() + " — " + MoneyFormat.format(pump.getDispUnitPrice()) + "/" + pump.getDispUnit(),
+                cx, y + 8, 0xFFFFFF);
+        graphics.pose().pushPose();
+        graphics.pose().translate(cx, y + 26, 0);
+        graphics.pose().scale(2, 2, 1);
+        graphics.drawCenteredString(font, MoneyFormat.format(pump.getDispAmount()), 0, 0, 0xFFB52E);
+        graphics.pose().popPose();
+        graphics.drawCenteredString(font, String.format(Locale.FRANCE, "%.2f %s", pump.getDispUnits(), pump.getDispUnit()),
+                cx, y + 52, 0xFFB52E);
+        graphics.drawCenteredString(font, pump.isDispensing() ? "Distribution en cours…" : "Distribution terminée",
+                cx, y + 66, pump.isDispensing() ? 0x2FBF5A : 0xAAAAAA);
+        if (!state.sessionMine) {
+            graphics.drawCenteredString(font, "Pompe occupée", cx, top + 174, 0xD32F2F);
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        // Fin de distribution : on revient à l'écran normal
+        if (state.sessionActive && Minecraft.getInstance().level != null
+                && Minecraft.getInstance().level.getBlockEntity(state.pos) instanceof PompeBlockEntity pump && !pump.isDispensing()) {
+            state = new PumpStatePacket(state.pos, state.mode, state.ownerName, state.stationName, state.linked, state.products,
+                    state.hasVehicle, state.vehicleName, state.plate, state.level, state.capacity, state.tankLabel,
+                    state.mbPerUnit, state.cash, state.hasCard, state.turnover, false, false,
+                    "Distribution terminée — voir le ticket dans le chat.", false);
+            rebuildWidgets();
+        }
     }
 
     @Override

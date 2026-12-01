@@ -34,5 +34,6 @@ public final class ServerEvents {
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         PhotoStore.clear();
+        fr.lapapeterie.vehicules.station.StationRegistry.clear();
     }
 }
