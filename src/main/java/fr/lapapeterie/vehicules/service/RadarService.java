@@ -65,7 +65,7 @@ public final class RadarService {
         RegistrationData.Registration registration = RegistrationData.get(level.getServer()).byVehicle(MtsBridge.id(vehicle));
         UUID driver = MtsBridge.driver(vehicle);
         ServerPlayer driverPlayer = driver == null ? null : level.getServer().getPlayerList().getPlayer(driver);
-        String driverName = driverPlayer != null ? driverPlayer.getGameProfile().getName() : "";
+        String driverName = driverPlayer != null ? fr.lapapeterie.economie.util.RpNames.of(driverPlayer) : "";
 
         long[] amounts = amountsFor(retained - limit, limit);
         long base = amounts[0];

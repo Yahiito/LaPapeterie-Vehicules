@@ -335,7 +335,7 @@ public final class PumpService {
             }
         }
         session.player = player.getUUID();
-        session.playerName = player.getGameProfile().getName();
+        session.playerName = fr.lapapeterie.economie.util.RpNames.of(player);
         session.vehicle = MtsBridge.id(vehicle);
         session.product = product.name();
         session.fluid = product.fluid();

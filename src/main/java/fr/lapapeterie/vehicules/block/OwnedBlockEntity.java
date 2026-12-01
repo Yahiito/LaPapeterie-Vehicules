@@ -27,7 +27,7 @@ public abstract class OwnedBlockEntity extends BlockEntity {
 
     public void setOwner(Player player) {
         this.owner = player.getUUID();
-        this.ownerName = player.getGameProfile().getName();
+        this.ownerName = fr.lapapeterie.economie.util.RpNames.of(player);
         setChanged();
     }
 

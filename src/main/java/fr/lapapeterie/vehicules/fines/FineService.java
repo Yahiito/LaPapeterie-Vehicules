@@ -95,7 +95,7 @@ public final class FineService {
             return;
         }
         close(player.server, fine, Fine.Status.PAYEE);
-        LaPapeterieVehicules.LOGGER.info("[Amendes] Avis n° {} payé par {} ({})", fine.id, player.getGameProfile().getName(), MoneyFormat.format(fine.amount));
+        LaPapeterieVehicules.LOGGER.info("[Amendes] Avis n° {} payé par {} ({})", fine.id, fr.lapapeterie.economie.util.RpNames.of(player), MoneyFormat.format(fine.amount));
         sendList(player, false, "Amende n° " + fine.id + " payée : " + MoneyFormat.format(fine.amount) + ".", false);
     }
 
@@ -142,7 +142,7 @@ public final class FineService {
             return;
         }
         address(player.server, fine, profile.get().getId(), profile.get().getName());
-        LaPapeterieVehicules.LOGGER.info("[Amendes] Avis n° {} attribué à {} par {}", fine.id, profile.get().getName(), player.getGameProfile().getName());
+        LaPapeterieVehicules.LOGGER.info("[Amendes] Avis n° {} attribué à {} par {}", fine.id, profile.get().getName(), fr.lapapeterie.economie.util.RpNames.of(player));
         sendList(player, false, "Avis n° " + fine.id + " attribué à " + profile.get().getName() + ".", false);
     }
 

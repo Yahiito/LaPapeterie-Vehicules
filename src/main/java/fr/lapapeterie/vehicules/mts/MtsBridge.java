@@ -155,6 +155,39 @@ public final class MtsBridge {
         return vehicle.fuelTank.fill(fluid, EntityFluidTank.WILDCARD_FLUID_MOD, amount, false);
     }
 
+    /**
+     * Pose la pièce de plaque (ex. « gvp.eu_plate ») dans chaque emplacement libre qui l'accepte,
+     * sur le véhicule et sur ses pièces (pare-chocs...). Renvoie le nombre de plaques posées.
+     */
+    public static int installPlates(EntityVehicleF_Physics vehicle, String plateItemId) {
+        int dot = plateItemId.indexOf('.');
+        if (dot <= 0) {
+            return 0;
+        }
+        Object found = minecrafttransportsimulator.packloading.PackParser.getItem(plateItemId.substring(0, dot), plateItemId.substring(dot + 1));
+        if (!(found instanceof minecrafttransportsimulator.items.components.AItemPart plateItem)) {
+            return 0;
+        }
+        int count = 0;
+        List<minecrafttransportsimulator.entities.components.AEntityF_Multipart<?>> holders = new ArrayList<>();
+        holders.add(vehicle);
+        holders.addAll(vehicle.allParts);
+        for (minecrafttransportsimulator.entities.components.AEntityF_Multipart<?> holder : holders) {
+            if (holder.definition.parts == null) {
+                continue;
+            }
+            for (int slot = 0; slot < holder.definition.parts.size(); slot++) {
+                if (slot < holder.partsInSlots.size() && holder.partsInSlots.get(slot) == null
+                        && plateItem.isPartValidForPackDef(holder.definition.parts.get(slot), holder.subDefinition, true)) {
+                    if (holder.addPartFromStack(plateItem.getNewStack(null), null, slot, false, false) != null) {
+                        count++;
+                    }
+                }
+            }
+        }
+        return count;
+    }
+
     /** Vide entièrement le réservoir (vidange). Renvoie la quantité retirée (mB). */
     public static double drainAll(EntityVehicleF_Physics vehicle) {
         return vehicle.fuelTank.drain("", EntityFluidTank.WILDCARD_FLUID_MOD, vehicle.fuelTank.getFluidLevel(), true);

@@ -71,10 +71,21 @@ public class PrefectureScreen extends Screen {
         }
 
         buyerBox = new EditBox(font, left + 140, top + HEIGHT - 50, WIDTH - 214, 16, Component.literal("Acheteur"));
-        buyerBox.setHint(Component.literal("Pseudo de l'acheteur"));
-        buyerBox.setMaxLength(16);
+        buyerBox.setHint(Component.literal("Nom de l'acheteur"));
+        buyerBox.setMaxLength(32);
         buyerBox.setValue(buyerText);
         addRenderableWidget(buyerBox);
+        // Joueurs à proximité : un clic remplit le nom
+        int nx = left + 8;
+        for (String name : state.nearby) {
+            int w = Math.min(90, font.width(name) + 10);
+            if (nx + w > left + WIDTH - 8) {
+                break;
+            }
+            addRenderableWidget(Button.builder(Component.literal(name), b -> buyerBox.setValue(name))
+                    .bounds(nx, top + HEIGHT - 68, w, 14).build());
+            nx += w + 4;
+        }
 
         pinBox = PinField.create(font, left + WIDTH - 66, top + HEIGHT - 50, 58, 16, "Code CB");
         pinBox.setValue(pinText);

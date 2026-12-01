@@ -61,7 +61,17 @@ public final class PrefectureService {
                 MoneyFormat.toCents(VehiclesConfig.REGISTRATION_PRICE.get()),
                 MoneyFormat.toCents(VehiclesConfig.DUPLICATE_PRICE.get()),
                 MoneyFormat.toCents(VehiclesConfig.TRANSFER_PRICE.get()),
-                EconomyAPI.hasValidCard(player), message, error));
+                EconomyAPI.hasValidCard(player), nearbyNames(player, pos), message, error));
+    }
+
+    private static List<String> nearbyNames(ServerPlayer viewer, BlockPos pos) {
+        List<String> names = new ArrayList<>();
+        for (ServerPlayer other : viewer.serverLevel().players()) {
+            if (other != viewer && other.distanceToSqr(Vec3.atCenterOf(pos)) < 24 * 24) {
+                names.add(fr.lapapeterie.economie.util.RpNames.of(other));
+            }
+        }
+        return names;
     }
 
     public static void handle(ServerPlayer player, PrefectureActionPacket packet) {
@@ -84,7 +94,7 @@ public final class PrefectureService {
 
         RegistrationData data = RegistrationData.get(player.server);
         RegistrationData.Registration registration = data.byVehicle(packet.vehicle);
-        String name = player.getGameProfile().getName();
+        String name = fr.lapapeterie.economie.util.RpNames.of(player);
 
         switch (packet.action) {
             case REGISTER -> {
@@ -101,6 +111,7 @@ public final class PrefectureService {
                     return;
                 }
                 registration = data.register(packet.vehicle, MtsBridge.modelName(vehicle), player.getUUID(), name, player.getRandom());
+                MtsBridge.installPlates(vehicle, VehiclesConfig.PLATE_ITEM.get());
                 int fields = MtsBridge.applyPlate(vehicle, registration.plate);
                 MtsBridge.drainAll(vehicle);
                 give(player, CarteGriseItem.create(registration));
@@ -125,9 +136,9 @@ public final class PrefectureService {
                     open(player, pos, "Vous n'êtes pas le titulaire de cette carte grise.", true);
                     return;
                 }
-                ServerPlayer buyer = player.server.getPlayerList().getPlayerByName(packet.target.trim());
+                ServerPlayer buyer = fr.lapapeterie.economie.util.RpNames.find(player.server, packet.target);
                 if (buyer == null) {
-                    open(player, pos, "L'acheteur doit être connecté (pseudo exact).", true);
+                    open(player, pos, "Acheteur introuvable : il doit être connecté (nom RP exact).", true);
                     return;
                 }
                 if (buyer.getUUID().equals(registration.owner)) {
@@ -138,13 +149,13 @@ public final class PrefectureService {
                     return;
                 }
                 String previous = registration.ownerName;
-                data.transfer(registration, buyer.getUUID(), buyer.getGameProfile().getName());
+                data.transfer(registration, buyer.getUUID(), fr.lapapeterie.economie.util.RpNames.of(buyer));
                 give(buyer, CarteGriseItem.create(registration));
                 fr.lapapeterie.vehicules.util.Chat.send(buyer, Component.literal("Vous êtes désormais titulaire du véhicule " + registration.plate
                         + " (" + registration.model + "). Votre carte grise vous a été remise.").withStyle(ChatFormatting.GREEN));
                 LaPapeterieVehicules.LOGGER.info("[Préfecture] {} cède {} de {} à {}", name, registration.plate, previous,
-                        buyer.getGameProfile().getName());
-                open(player, pos, "Véhicule " + registration.plate + " cédé à " + buyer.getGameProfile().getName()
+                        fr.lapapeterie.economie.util.RpNames.of(buyer));
+                open(player, pos, "Véhicule " + registration.plate + " cédé à " + fr.lapapeterie.economie.util.RpNames.of(buyer)
                         + ". Les anciennes cartes grises ne sont plus valables.", false);
             }
         }

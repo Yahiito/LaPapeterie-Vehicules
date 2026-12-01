@@ -21,11 +21,14 @@ public class PrefectureStatePacket {
     public final long duplicatePrice;
     public final long transferPrice;
     public final boolean hasCard;
+    /** Joueurs à proximité de la borne (nom RP), pour choisir l'acheteur. */
+    public final List<String> nearby;
     public final String message;
     public final boolean error;
 
     public PrefectureStatePacket(BlockPos pos, List<Entry> entries, long registrationPrice, long duplicatePrice,
-                                 long transferPrice, boolean hasCard, String message, boolean error) {
+                                 long transferPrice, boolean hasCard, List<String> nearby, String message, boolean error) {
+        this.nearby = nearby;
         this.pos = pos;
         this.entries = entries;
         this.registrationPrice = registrationPrice;
@@ -47,6 +50,11 @@ public class PrefectureStatePacket {
         duplicatePrice = buf.readLong();
         transferPrice = buf.readLong();
         hasCard = buf.readBoolean();
+        int n = buf.readVarInt();
+        nearby = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) {
+            nearby.add(buf.readUtf());
+        }
         message = buf.readUtf();
         error = buf.readBoolean();
     }
@@ -66,6 +74,8 @@ public class PrefectureStatePacket {
         buf.writeLong(duplicatePrice);
         buf.writeLong(transferPrice);
         buf.writeBoolean(hasCard);
+        buf.writeVarInt(nearby.size());
+        nearby.forEach(buf::writeUtf);
         buf.writeUtf(message);
         buf.writeBoolean(error);
     }

@@ -25,6 +25,7 @@ public final class VehiclesConfig {
     public static final ForgeConfigSpec.DoubleValue DUPLICATE_PRICE;
     public static final ForgeConfigSpec.DoubleValue TRANSFER_PRICE;
     public static final ForgeConfigSpec.DoubleValue PREFECTURE_RANGE;
+    public static final ForgeConfigSpec.ConfigValue<String> PLATE_ITEM;
 
     // Radars
     public static final ForgeConfigSpec.IntValue RADAR_DEFAULT_LIMIT;
@@ -79,6 +80,8 @@ public final class VehiclesConfig {
                 .defineInRange("prixCession", 50.0, 0.0, 1_000_000.0);
         PREFECTURE_RANGE = b.comment("Distance (en blocs) à laquelle la borne détecte les véhicules.")
                 .defineInRange("porteeBorne", 16.0, 4.0, 64.0);
+        PLATE_ITEM = b.comment("Pièce Immersive Vehicles posée automatiquement à l'avant et à l'arrière à l'immatriculation (pack.nom). Vide = aucune.")
+                .define("piecePlaque", "gvp.eu_plate");
         b.pop();
 
         b.comment("Radars et amendes").push("radar");
