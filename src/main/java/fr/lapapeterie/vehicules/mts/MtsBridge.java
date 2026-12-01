@@ -71,6 +71,18 @@ public final class MtsBridge {
         return result;
     }
 
+    /** Position actuelle d'un véhicule dans n'importe quel monde (y compris côté client), ou null. */
+    @Nullable
+    public static Vec3 positionOf(net.minecraft.world.level.Level level, UUID vehicleId) {
+        AWrapperWorld world = WrapperWorld.getWrapperFor(level);
+        for (EntityVehicleF_Physics vehicle : world.getEntitiesOfType(EntityVehicleF_Physics.class)) {
+            if (vehicle.uniqueUUID.equals(vehicleId)) {
+                return position(vehicle);
+            }
+        }
+        return null;
+    }
+
     @Nullable
     public static EntityVehicleF_Physics find(ServerLevel level, UUID vehicleId) {
         for (EntityVehicleF_Physics vehicle : vehicles(level)) {

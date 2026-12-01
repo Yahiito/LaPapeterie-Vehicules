@@ -97,7 +97,7 @@ public final class PrefectureService {
                     return;
                 }
                 long price = MoneyFormat.toCents(VehiclesConfig.REGISTRATION_PRICE.get());
-                if (!pay(player, pos, price, "Carte grise " + MtsBridge.modelName(vehicle))) {
+                if (!pay(player, pos, packet.pin, price, "Carte grise " + MtsBridge.modelName(vehicle))) {
                     return;
                 }
                 registration = data.register(packet.vehicle, MtsBridge.modelName(vehicle), player.getUUID(), name, player.getRandom());
@@ -112,7 +112,7 @@ public final class PrefectureService {
                     open(player, pos, "Vous n'êtes pas le titulaire de cette carte grise.", true);
                     return;
                 }
-                if (!pay(player, pos, MoneyFormat.toCents(VehiclesConfig.DUPLICATE_PRICE.get()), "Duplicata carte grise " + registration.plate)) {
+                if (!pay(player, pos, packet.pin, MoneyFormat.toCents(VehiclesConfig.DUPLICATE_PRICE.get()), "Duplicata carte grise " + registration.plate)) {
                     return;
                 }
                 MtsBridge.applyPlate(vehicle, registration.plate);
@@ -133,7 +133,7 @@ public final class PrefectureService {
                     open(player, pos, "Ce joueur est déjà le titulaire.", true);
                     return;
                 }
-                if (!pay(player, pos, MoneyFormat.toCents(VehiclesConfig.TRANSFER_PRICE.get()), "Cession " + registration.plate)) {
+                if (!pay(player, pos, packet.pin, MoneyFormat.toCents(VehiclesConfig.TRANSFER_PRICE.get()), "Cession " + registration.plate)) {
                     return;
                 }
                 String previous = registration.ownerName;
@@ -149,14 +149,11 @@ public final class PrefectureService {
         }
     }
 
-    private static boolean pay(ServerPlayer player, BlockPos pos, long cents, String label) {
-        EconomyAPI.PaymentResult result = EconomyAPI.payByCard(player, cents, label);
-        if (result == EconomyAPI.PaymentResult.NO_CARD) {
-            open(player, pos, "Paiement par carte bancaire uniquement : carte absente ou refusée.", true);
-            return false;
-        }
-        if (result == EconomyAPI.PaymentResult.INSUFFICIENT_FUNDS) {
-            open(player, pos, "Solde insuffisant (" + MoneyFormat.format(cents) + " requis).", true);
+    private static boolean pay(ServerPlayer player, BlockPos pos, String pin, long cents, String label) {
+        EconomyAPI.PaymentResult result = EconomyAPI.payByCard(player, cents, label, pin);
+        if (result != EconomyAPI.PaymentResult.OK) {
+            open(player, pos, EconomyAPI.describe(result, player)
+                    + (result == EconomyAPI.PaymentResult.INSUFFICIENT_FUNDS ? " (" + MoneyFormat.format(cents) + " requis)" : ""), true);
             return false;
         }
         return true;

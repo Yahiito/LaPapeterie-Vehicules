@@ -31,7 +31,7 @@
 - Écran de pompe avec le **modèle**, la **plaque** et la **jauge du réservoir** du véhicule.
 - Plusieurs carburants : **Gazole, SP95-E10, SP98, E85, recharge électrique** (liste entièrement configurable, liée aux carburants d'Immersive Vehicles).
 - Quantité au choix (`+5`, `+10`, montant libre) ou **le plein**, avec une **estimation du prix** avant de payer.
-- Paiement **par carte bancaire** ou **en espèces** (monnaie rendue), via *La Papeterie - Économie*.
+- Paiement **par carte bancaire (avec code)** ou **en espèces** (monnaie rendue), via *La Papeterie - Économie*.
 - Vérifications réalistes : moteur incompatible avec le carburant, réservoir qui contient déjà un autre carburant, réservoir plein...
 - **Espace gérant** (accroupi + clic droit) : le joueur qui a posé la pompe fixe **ses propres prix** et suit son **chiffre d'affaires**. Chaque vente est **créditée sur son compte en banque** : on peut ouvrir et gérer sa propre station.
 
@@ -40,19 +40,30 @@
 - Mesure la vitesse des véhicules Immersive Vehicles qui passent, avec la **marge technique française** (5 km/h jusqu'à 100 km/h, 5 % au-delà).
 - **Barème inspiré du barème français** (configurable) :
 
-  | Excès retenu | Amende par défaut |
-  |---|---|
-  | < 20 km/h, limite ≤ 50 km/h | 135 € |
-  | < 20 km/h, limite > 50 km/h | 68 € |
-  | 20 à 49 km/h | 135 € |
-  | ≥ 50 km/h | 1 500 € |
-  | Véhicule sans carte grise | +135 € |
+  | Excès retenu | Amende | Majorée |
+  |---|---|---|
+  | < 20 km/h, limite ≤ 50 km/h | 135 € | 375 € |
+  | < 20 km/h, limite > 50 km/h | 68 € | 180 € |
+  | 20 à 49 km/h | 135 € | 375 € |
+  | ≥ 50 km/h | 1 500 € | × 2,5 |
+  | Véhicule sans carte grise | +135 € | +375 € |
 
-- L'amende est **prélevée directement sur le compte du titulaire de la carte grise** (ou du conducteur si le véhicule n'est pas immatriculé).
+- **Rien n'est prélevé directement** : chaque flash crée un **avis de contravention** (voir ci-dessous).
+- **📷 Photo d'infraction** prise **depuis le radar**, tournée vers le véhicule, avec un bandeau date / vitesse / plaque. Elle est calculée sur le PC du conducteur flashé (ou du joueur le plus proche) puis stockée sur le serveur.
 - **Flash blanc à l'écran** du conducteur, particule de flash et déclic au niveau du radar.
-- Message au conducteur et **avis de contravention** au titulaire s'il n'était pas au volant.
 - Un même radar ne flashe pas deux fois le même véhicule pendant 10 s (configurable).
 - **Radar mobile** (jumelles laser) pour la police : visez un véhicule et clic droit pour lire sa **vitesse**, sa **distance** et sa **plaque**.
+
+### ✉️ Avis de contravention et appli « Amendes »
+- L'avis est adressé au **titulaire de la carte grise**, avec une notification.
+- **Véhicule sans carte grise** : l'avis est **« à identifier »**. La police regarde la **photo** pour identifier le conducteur, puis lui **attribue** l'avis.
+- Depuis l'appli, le destinataire peut :
+  - voir la **photo du radar** et le détail (lieu, date, vitesse mesurée et retenue, montant, échéance) ;
+  - **payer par carte bancaire** (avec son code) ;
+  - **désigner le conducteur** : la désignation est **vérifiée**, elle n'est acceptée que si le joueur désigné était vraiment au volant. L'avis lui est alors transmis.
+- **Délais** (configurables, en heures réelles) : 7 jours pour payer ou désigner, puis l'amende est **majorée**, puis **prélevée automatiquement** 7 jours plus tard (le compte peut devenir négatif).
+- **Police et admins** : liste des impayés avec leur ancienneté et leur échéance, détail avec le conducteur réel, attribution des avis « à identifier ». Les admins peuvent **ajouter du délai** ou **annuler** un avis.
+- **Avec [MinePhone](#-prérequis-et-installation)** : appli **« Amendes »** (éditeur ANTAI) à installer depuis le **Store** du téléphone (catégorie Utilitaires), avec **notifications** à chaque nouvel avis. **Sans MinePhone** : la même interface s'ouvre avec la commande `/amendes`.
 
 ### 🪪 Carte grise (certificat d'immatriculation)
 - **Borne de la préfecture** : elle liste les véhicules garés à proximité.
@@ -61,7 +72,7 @@
 - L'objet **Carte grise** reprend les rubriques du vrai document : A. Immatriculation, B. Date, C.1 Titulaire, D.3 Modèle, numéro de formule.
 - **Duplicata** en cas de perte, **cession** du véhicule à un autre joueur (nouvelle carte grise remise à l'acheteur).
 - Anti-vol : pour immatriculer un véhicule, il faut **l'avoir conduit** (ou être admin).
-- Paiement par **carte bancaire** des frais (immatriculation, duplicata, cession).
+- Paiement par **carte bancaire avec code** des frais (immatriculation, duplicata, cession).
 - `/immat <plaque>` permet aux forces de l'ordre (admins) de consulter le **fichier des immatriculations**.
 
 ## 📦 Prérequis et installation
@@ -72,6 +83,7 @@
 | [Immersive Vehicles](https://www.curseforge.com/minecraft/mc-mods/minecraft-transport-simulator) | 24.0.0 ou plus |
 | [La Papeterie - Économie](https://github.com/Yahiito/LaPapeterie-Economie) | 1.0.0 ou plus |
 | Un pack de véhicules pour Immersive Vehicles | au choix |
+| MinePhone *(optionnel)* | 1.4.0, pour l'appli « Amendes » |
 
 Placer les trois jars dans le dossier `mods/` **du serveur et des clients**. Les blocs sont dans l'onglet créatif **« La Papeterie - Véhicules »**.
 
@@ -104,6 +116,14 @@ Placer les trois jars dans le dossier `mods/` **du serveur et des clients**. Les
 | `/immat <plaque>` | 2 | Consulte le fichier : modèle, titulaire, date, n° de formule. |
 | `/immat duplicata <plaque>` | 2 | Délivre une carte grise pour cette plaque. |
 | `/immat supprimer <plaque>` | 2 | Annule une immatriculation. |
+| `/amendes` | tous | Ouvre ses avis de contravention (même écran que l'appli du téléphone). |
+| `/amendes impayees` | police | Avis non réglés : destinataire, montant, ancienneté, échéance. |
+| `/amendes voir <n°>` | police | Détail d'un avis, avec le conducteur réel. |
+| `/amendes attribuer <n°> <joueur>` | police | Attribue un avis « à identifier » (véhicule sans carte grise). |
+| `/amendes delai <n°> <heures>` | 2 | Ajoute du délai à l'échéance en cours. |
+| `/amendes annuler <n°>` | 2 | Annule un avis. |
+| `/amendes police ajouter <joueur>` / `retirer <joueur>` | 2 | Gère les policiers (les opérateurs ont déjà tous les droits). |
+| `/amendes police liste` | 2 | Liste des policiers. |
 
 Les commandes bancaires (`/solde`, `/virement`, `/eco ...`) sont fournies par *La Papeterie - Économie*.
 
@@ -129,7 +149,9 @@ Le **fluide** doit correspondre aux carburants acceptés par les moteurs dans la
 
 **Radar** : `limiteParDefaut`, `porteeParDefaut`, `delaiEntreFlashs`, montants des amendes, `porteeRadarMobile`.
 
-Les cartes grises sont sauvegardées dans `<monde>/data/lapapeterie_immatriculations.dat`.
+**Amendes** : `delaiPaiementHeures` (168), `delaiPrelevementHeures` (168), `prelevementAutomatique` (true), `majoree68` (180 €), `majoree135` (375 €), `coefficientMajorationGrandExces` (2,5).
+
+Les cartes grises sont sauvegardées dans `<monde>/data/lapapeterie_immatriculations.dat`, les avis dans `<monde>/data/lapapeterie_amendes.dat` et les photos dans `<monde>/lapapeterie_photos/`.
 
 ## 🛠️ Compiler le mod
 
@@ -147,6 +169,8 @@ cd LaPapeterie-Vehicules && ./gradlew build
 ```
 
 Immersive Vehicles est récupéré automatiquement depuis CurseForge (via [CurseMaven](https://www.cursemaven.com/)), uniquement pour la compilation.
+
+**Appli MinePhone (optionnelle)** : déposez `minephone-1.4.0.jar` dans [`libs/`](libs/README.md) pour compiler l'appli « Amendes » du téléphone. Sans ce jar, l'addon compile quand même : seule l'appli est omise, les avis restent accessibles avec `/amendes`.
 
 ## 🔧 Fonctionnement technique
 

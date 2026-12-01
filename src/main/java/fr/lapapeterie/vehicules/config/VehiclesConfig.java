@@ -35,6 +35,14 @@ public final class VehiclesConfig {
     public static final ForgeConfigSpec.DoubleValue FINE_UNREGISTERED;
     public static final ForgeConfigSpec.IntValue MOBILE_RADAR_RANGE;
 
+    // Avis de contravention
+    public static final ForgeConfigSpec.IntValue PAYMENT_DELAY_HOURS;
+    public static final ForgeConfigSpec.IntValue MAJORATION_DELAY_HOURS;
+    public static final ForgeConfigSpec.BooleanValue AUTO_DEBIT;
+    public static final ForgeConfigSpec.DoubleValue FINE_MAJORED_SMALL;
+    public static final ForgeConfigSpec.DoubleValue FINE_MAJORED_MEDIUM;
+    public static final ForgeConfigSpec.DoubleValue FINE_MAJORATION_MULTIPLIER;
+
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
 
@@ -86,6 +94,21 @@ public final class VehiclesConfig {
                 .defineInRange("amendeSansCarteGrise", 135.0, 0.0, 1_000_000.0);
         MOBILE_RADAR_RANGE = b.comment("Portée du radar mobile (jumelles) en blocs.")
                 .defineInRange("porteeRadarMobile", 96, 8, 256);
+        b.pop();
+
+        b.comment("Avis de contravention (payés ou contestés depuis l'appli Amendes / la commande /amendes)").push("amendes");
+        PAYMENT_DELAY_HOURS = b.comment("Délai (heures réelles) pour payer ou désigner le conducteur avant majoration.")
+                .defineInRange("delaiPaiementHeures", 168, 1, 24 * 365);
+        MAJORATION_DELAY_HOURS = b.comment("Délai (heures réelles) après majoration avant le prélèvement automatique.")
+                .defineInRange("delaiPrelevementHeures", 168, 1, 24 * 365);
+        AUTO_DEBIT = b.comment("Prélever automatiquement l'amende majorée sur le compte à la fin du second délai (le compte peut devenir négatif).")
+                .define("prelevementAutomatique", true);
+        FINE_MAJORED_SMALL = b.comment("Montant majoré d'une amende de 68 € (€).")
+                .defineInRange("majoree68", 180.0, 0.0, 1_000_000.0);
+        FINE_MAJORED_MEDIUM = b.comment("Montant majoré d'une amende de 135 € (€).")
+                .defineInRange("majoree135", 375.0, 0.0, 1_000_000.0);
+        FINE_MAJORATION_MULTIPLIER = b.comment("Coefficient de majoration pour les grands excès de vitesse.")
+                .defineInRange("coefficientMajorationGrandExces", 2.5, 1.0, 100.0);
         b.pop();
 
         SPEC = b.build();

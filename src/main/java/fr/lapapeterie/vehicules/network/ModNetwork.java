@@ -9,7 +9,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(LaPapeterieVehicules.MODID, "main"),
@@ -40,6 +40,32 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(FlashPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(FlashPacket::encode).decoder(FlashPacket::new)
                 .consumerMainThread(FlashPacket::handle).add();
+
+        // Avis de contravention et photos radar
+        CHANNEL.messageBuilder(FinePackets.FinesList.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(FinePackets.FinesList::encode).decoder(FinePackets.FinesList::decode)
+                .consumerMainThread(FinePackets.FinesList::handle).add();
+        CHANNEL.messageBuilder(FinePackets.FineNotice.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(FinePackets.FineNotice::encode).decoder(FinePackets.FineNotice::decode)
+                .consumerMainThread(FinePackets.FineNotice::handle).add();
+        CHANNEL.messageBuilder(FinePackets.TakePhoto.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(FinePackets.TakePhoto::encode).decoder(FinePackets.TakePhoto::decode)
+                .consumerMainThread(FinePackets.TakePhoto::handle).add();
+        CHANNEL.messageBuilder(FinePackets.PhotoData.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(FinePackets.PhotoData::encode).decoder(FinePackets.PhotoData::decode)
+                .consumerMainThread(FinePackets.PhotoData::handle).add();
+        CHANNEL.messageBuilder(FinePackets.RequestList.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(FinePackets.RequestList::encode).decoder(FinePackets.RequestList::decode)
+                .consumerMainThread(FinePackets.RequestList::handle).add();
+        CHANNEL.messageBuilder(FinePackets.Action.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(FinePackets.Action::encode).decoder(FinePackets.Action::decode)
+                .consumerMainThread(FinePackets.Action::handle).add();
+        CHANNEL.messageBuilder(FinePackets.RequestPhoto.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(FinePackets.RequestPhoto::encode).decoder(FinePackets.RequestPhoto::decode)
+                .consumerMainThread(FinePackets.RequestPhoto::handle).add();
+        CHANNEL.messageBuilder(FinePackets.PhotoChunk.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(FinePackets.PhotoChunk::encode).decoder(FinePackets.PhotoChunk::decode)
+                .consumerMainThread(FinePackets.PhotoChunk::handle).add();
     }
 
     public static void sendTo(ServerPlayer player, Object message) {

@@ -1,5 +1,6 @@
 package fr.lapapeterie.vehicules.client;
 
+import fr.lapapeterie.economie.client.PinField;
 import fr.lapapeterie.economie.money.MoneyFormat;
 import fr.lapapeterie.vehicules.network.ModNetwork;
 import fr.lapapeterie.vehicules.network.PrefectureActionPacket;
@@ -19,6 +20,8 @@ public class PrefectureScreen extends Screen {
 
     private PrefectureStatePacket state;
     private EditBox buyerBox;
+    private EditBox pinBox;
+    private String pinText = "";
     private String buyerText = "";
     private int left;
     private int top;
@@ -36,6 +39,9 @@ public class PrefectureScreen extends Screen {
         this.state = newState;
         if (buyerBox != null) {
             buyerText = buyerBox.getValue();
+        }
+        if (pinBox != null) {
+            pinText = newState.error ? "" : pinBox.getValue();
         }
         rebuildWidgets();
     }
@@ -64,11 +70,15 @@ public class PrefectureScreen extends Screen {
             y += ROW_HEIGHT;
         }
 
-        buyerBox = new EditBox(font, left + 140, top + HEIGHT - 50, WIDTH - 150, 16, Component.literal("Acheteur"));
+        buyerBox = new EditBox(font, left + 140, top + HEIGHT - 50, WIDTH - 214, 16, Component.literal("Acheteur"));
         buyerBox.setHint(Component.literal("Pseudo de l'acheteur"));
         buyerBox.setMaxLength(16);
         buyerBox.setValue(buyerText);
         addRenderableWidget(buyerBox);
+
+        pinBox = PinField.create(font, left + WIDTH - 66, top + HEIGHT - 50, 58, 16, "Code CB");
+        pinBox.setValue(pinText);
+        addRenderableWidget(pinBox);
     }
 
     private void send(PrefectureActionPacket.Action action, PrefectureStatePacket.Entry entry) {
@@ -78,7 +88,14 @@ public class PrefectureScreen extends Screen {
             setFocused(buyerBox);
             return;
         }
-        ModNetwork.sendToServer(new PrefectureActionPacket(state.pos, action, entry.vehicle(), target));
+        String pin = pinBox == null ? "" : pinBox.getValue();
+        if (pin.length() != 4) {
+            pinBox.setFocused(true);
+            setFocused(pinBox);
+            return;
+        }
+        pinText = pin;
+        ModNetwork.sendToServer(new PrefectureActionPacket(state.pos, action, entry.vehicle(), target, pin));
     }
 
     @Override
@@ -116,7 +133,7 @@ public class PrefectureScreen extends Screen {
         }
 
         graphics.drawString(font, "Cession (" + MoneyFormat.format(state.transferPrice) + ") à :", left + 8, top + HEIGHT - 46, 0x333333, false);
-        String info = "Duplicata : " + MoneyFormat.format(state.duplicatePrice) + "  •  Paiement par carte bancaire"
+        String info = "Duplicata : " + MoneyFormat.format(state.duplicatePrice) + "  •  Paiement par carte (code à droite)"
                 + (state.hasCard ? "" : " (aucune carte !)");
         graphics.drawString(font, font.plainSubstrByWidth(info, WIDTH - 16), left + 8, top + HEIGHT - 28,
                 state.hasCard ? 0x777777 : 0xB3261E, false);

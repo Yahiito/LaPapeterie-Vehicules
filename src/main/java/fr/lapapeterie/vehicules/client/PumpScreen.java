@@ -1,5 +1,6 @@
 package fr.lapapeterie.vehicules.client;
 
+import fr.lapapeterie.economie.client.PinField;
 import fr.lapapeterie.economie.money.MoneyFormat;
 import fr.lapapeterie.vehicules.network.ModNetwork;
 import fr.lapapeterie.vehicules.network.PumpActionPacket;
@@ -24,6 +25,8 @@ public class PumpScreen extends Screen {
     private int selected = -1;
     private String quantityText = "";
     private EditBox quantityBox;
+    private EditBox pinBox;
+    private String pinText = "";
     private final List<EditBox> priceBoxes = new ArrayList<>();
     private int left;
     private int top;
@@ -46,6 +49,9 @@ public class PumpScreen extends Screen {
         if (quantityBox != null) {
             quantityText = quantityBox.getValue();
         }
+        if (pinBox != null) {
+            pinText = newState.error ? "" : pinBox.getValue();
+        }
         rebuildWidgets();
     }
 
@@ -55,6 +61,7 @@ public class PumpScreen extends Screen {
         top = (height - HEIGHT) / 2;
         priceBoxes.clear();
         quantityBox = null;
+        pinBox = null;
         addRenderableWidget(Button.builder(Component.literal("✕"), b -> onClose())
                 .bounds(left + WIDTH - 18, top + 3, 14, 14).build());
         if (state.config) {
@@ -91,12 +98,16 @@ public class PumpScreen extends Screen {
                 .bounds(left + 209, y - 1, WIDTH - 219, 20).build());
 
         y += 24;
+        pinBox = PinField.create(font, left + 10, y + 1, 52, 18, "Code");
+        pinBox.setValue(pinText);
+        addRenderableWidget(pinBox);
+        int payWidth = (WIDTH - 24 - 56) / 2;
         Button card = Button.builder(Component.literal("Payer par carte"), b -> buy(true))
-                .bounds(left + 10, y, (WIDTH - 24) / 2, 20).build();
+                .bounds(left + 66, y, payWidth, 20).build();
         card.active = state.hasCard && state.hasVehicle;
         addRenderableWidget(card);
         Button cash = Button.builder(Component.literal("Payer en espèces"), b -> buy(false))
-                .bounds(left + 14 + (WIDTH - 24) / 2, y, (WIDTH - 24) / 2, 20).build();
+                .bounds(left + 70 + payWidth, y, payWidth, 20).build();
         cash.active = state.hasVehicle;
         addRenderableWidget(cash);
     }
@@ -128,7 +139,14 @@ public class PumpScreen extends Screen {
             return;
         }
         quantityText = quantityBox.getValue();
-        ModNetwork.sendToServer(PumpActionPacket.buy(state.pos, selected, parseQuantity(), byCard));
+        String pin = pinBox == null ? "" : pinBox.getValue();
+        if (byCard && pin.length() != 4) {
+            pinBox.setFocused(true);
+            setFocused(pinBox);
+            return;
+        }
+        pinText = pin;
+        ModNetwork.sendToServer(PumpActionPacket.buy(state.pos, selected, parseQuantity(), byCard, byCard ? pin : ""));
     }
 
     // -------------------------------------------------------------- Gérant

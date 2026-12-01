@@ -17,8 +17,10 @@ public class PrefectureActionPacket {
     public final Action action;
     public final UUID vehicle;
     public final String target;
+    public final String pin;
 
-    public PrefectureActionPacket(BlockPos pos, Action action, UUID vehicle, String target) {
+    public PrefectureActionPacket(BlockPos pos, Action action, UUID vehicle, String target, String pin) {
+        this.pin = pin;
         this.pos = pos;
         this.action = action;
         this.vehicle = vehicle;
@@ -30,6 +32,7 @@ public class PrefectureActionPacket {
         action = buf.readEnum(Action.class);
         vehicle = buf.readUUID();
         target = buf.readUtf(32);
+        pin = buf.readUtf(8);
     }
 
     public void encode(FriendlyByteBuf buf) {
@@ -37,6 +40,7 @@ public class PrefectureActionPacket {
         buf.writeEnum(action);
         buf.writeUUID(vehicle);
         buf.writeUtf(target, 32);
+        buf.writeUtf(pin, 8);
     }
 
     public void handle(Supplier<NetworkEvent.Context> context) {

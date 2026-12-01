@@ -19,8 +19,10 @@ public class PumpActionPacket {
     public final double quantity;
     public final boolean payByCard;
     public final long[] prices;
+    public final String pin;
 
-    public PumpActionPacket(BlockPos pos, Action action, int productIndex, double quantity, boolean payByCard, long[] prices) {
+    public PumpActionPacket(BlockPos pos, Action action, int productIndex, double quantity, boolean payByCard, long[] prices, String pin) {
+        this.pin = pin;
         this.pos = pos;
         this.action = action;
         this.productIndex = productIndex;
@@ -29,12 +31,12 @@ public class PumpActionPacket {
         this.prices = prices;
     }
 
-    public static PumpActionPacket buy(BlockPos pos, int productIndex, double quantity, boolean payByCard) {
-        return new PumpActionPacket(pos, Action.BUY, productIndex, quantity, payByCard, new long[0]);
+    public static PumpActionPacket buy(BlockPos pos, int productIndex, double quantity, boolean payByCard, String pin) {
+        return new PumpActionPacket(pos, Action.BUY, productIndex, quantity, payByCard, new long[0], pin);
     }
 
     public static PumpActionPacket savePrices(BlockPos pos, long[] prices) {
-        return new PumpActionPacket(pos, Action.SAVE_PRICES, -1, 0, false, prices);
+        return new PumpActionPacket(pos, Action.SAVE_PRICES, -1, 0, false, prices, "");
     }
 
     public PumpActionPacket(FriendlyByteBuf buf) {
@@ -44,6 +46,7 @@ public class PumpActionPacket {
         quantity = buf.readDouble();
         payByCard = buf.readBoolean();
         prices = buf.readLongArray(null, 64);
+        pin = buf.readUtf(8);
     }
 
     public void encode(FriendlyByteBuf buf) {
@@ -53,6 +56,7 @@ public class PumpActionPacket {
         buf.writeDouble(quantity);
         buf.writeBoolean(payByCard);
         buf.writeLongArray(prices);
+        buf.writeUtf(pin, 8);
     }
 
     public void handle(Supplier<NetworkEvent.Context> context) {

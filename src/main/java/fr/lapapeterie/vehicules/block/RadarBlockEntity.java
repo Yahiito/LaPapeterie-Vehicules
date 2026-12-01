@@ -81,7 +81,8 @@ public class RadarBlockEntity extends OwnedBlockEntity {
                 lastFlash.put(id, now);
                 flashCount++;
                 setChanged();
-                RadarService.flash(level, worldPosition, vehicle, (int) Math.round(measured), retained, currentLimit);
+                RadarService.flash(level, worldPosition, getBlockState().getValue(FacingEntityBlock.FACING), vehicle,
+                        (int) Math.round(measured), retained, currentLimit);
             }
         }
     }

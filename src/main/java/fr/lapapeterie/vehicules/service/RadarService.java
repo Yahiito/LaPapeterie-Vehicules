@@ -1,26 +1,36 @@
 package fr.lapapeterie.vehicules.service;
 
-import fr.lapapeterie.economie.bank.EconomyAPI;
 import fr.lapapeterie.economie.money.MoneyFormat;
 import fr.lapapeterie.vehicules.LaPapeterieVehicules;
 import fr.lapapeterie.vehicules.config.VehiclesConfig;
+import fr.lapapeterie.vehicules.fines.Fine;
+import fr.lapapeterie.vehicules.fines.FineData;
+import fr.lapapeterie.vehicules.fines.FineService;
+import fr.lapapeterie.vehicules.fines.PhotoStore;
 import fr.lapapeterie.vehicules.mts.MtsBridge;
+import fr.lapapeterie.vehicules.network.FinePackets;
 import fr.lapapeterie.vehicules.network.FlashPacket;
 import fr.lapapeterie.vehicules.network.ModNetwork;
 import fr.lapapeterie.vehicules.registration.RegistrationData;
 import minecrafttransportsimulator.entities.instances.EntityVehicleF_Physics;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
-/** Calcul des excès de vitesse et des amendes, inspiré du barème français. */
+/**
+ * Excès de vitesse : calcul de l'amende (barème inspiré du barème français), émission de l'avis
+ * de contravention et demande de la photo. Rien n'est prélevé directement.
+ */
 public final class RadarService {
     private RadarService() {}
 
@@ -33,64 +43,97 @@ public final class RadarService {
         return (int) Math.floor(measured - margin);
     }
 
-    /** Montant de l'amende (centimes) selon l'excès retenu. */
-    public static long fineFor(int excess, int limit) {
-        double euros;
+    /** Montants normal et majoré (centimes) selon l'excès retenu. */
+    public static long[] amountsFor(int excess, int limit) {
         if (excess >= 50) {
-            euros = VehiclesConfig.FINE_LARGE.get();
-        } else if (excess >= 20) {
-            euros = VehiclesConfig.FINE_MEDIUM.get();
-        } else if (limit > 50) {
-            euros = VehiclesConfig.FINE_SMALL_HIGH_LIMIT.get();
-        } else {
-            euros = VehiclesConfig.FINE_SMALL_LOW_LIMIT.get();
+            long base = MoneyFormat.toCents(VehiclesConfig.FINE_LARGE.get());
+            return new long[]{base, Math.round(base * VehiclesConfig.FINE_MAJORATION_MULTIPLIER.get())};
         }
-        return MoneyFormat.toCents(euros);
+        long medium = MoneyFormat.toCents(VehiclesConfig.FINE_MAJORED_MEDIUM.get());
+        if (excess >= 20) {
+            return new long[]{MoneyFormat.toCents(VehiclesConfig.FINE_MEDIUM.get()), medium};
+        }
+        if (limit > 50) {
+            return new long[]{MoneyFormat.toCents(VehiclesConfig.FINE_SMALL_HIGH_LIMIT.get()),
+                    MoneyFormat.toCents(VehiclesConfig.FINE_MAJORED_SMALL.get())};
+        }
+        return new long[]{MoneyFormat.toCents(VehiclesConfig.FINE_SMALL_LOW_LIMIT.get()), medium};
     }
 
-    public static void flash(ServerLevel level, BlockPos radarPos, EntityVehicleF_Physics vehicle,
+    public static void flash(ServerLevel level, BlockPos radarPos, Direction facing, EntityVehicleF_Physics vehicle,
                              int measured, int retained, int limit) {
         RegistrationData.Registration registration = RegistrationData.get(level.getServer()).byVehicle(MtsBridge.id(vehicle));
         UUID driver = MtsBridge.driver(vehicle);
-        UUID payer = registration != null ? registration.owner : driver;
-        String plate = registration != null ? registration.plate : "non immatriculé";
+        ServerPlayer driverPlayer = driver == null ? null : level.getServer().getPlayerList().getPlayer(driver);
+        String driverName = driverPlayer != null ? driverPlayer.getGameProfile().getName() : "";
 
-        long fine = fineFor(retained - limit, limit);
+        long[] amounts = amountsFor(retained - limit, limit);
+        long base = amounts[0];
+        long majored = amounts[1];
         if (registration == null) {
-            fine += MoneyFormat.toCents(VehiclesConfig.FINE_UNREGISTERED.get());
+            base += MoneyFormat.toCents(VehiclesConfig.FINE_UNREGISTERED.get());
+            majored += MoneyFormat.toCents(VehiclesConfig.FINE_MAJORED_MEDIUM.get());
         }
+
+        FineData data = FineData.get(level.getServer());
+        Fine fine = new Fine(data.nextId(), System.currentTimeMillis(),
+                registration == null ? "" : registration.plate, MtsBridge.id(vehicle), MtsBridge.modelName(vehicle),
+                measured, retained, limit, radarPos, driver, driverName, base, majored);
+        data.add(fine);
 
         // Effets : flash lumineux et déclic.
         level.sendParticles(ParticleTypes.FLASH, radarPos.getX() + 0.5, radarPos.getY() + 1.2, radarPos.getZ() + 0.5, 1, 0, 0, 0, 0);
         level.playSound(null, radarPos, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.6F);
 
-        String label = "Amende radar " + plate + " (" + retained + " km/h pour " + limit + ")";
-        if (payer != null) {
-            EconomyAPI.forceWithdraw(payer, fine, label);
+        String plate = registration != null ? registration.plate : "SANS PLAQUE";
+        requestPhoto(level, radarPos, facing, vehicle, fine, driverPlayer, plate);
+
+        if (registration != null) {
+            FineService.address(level.getServer(), fine, registration.owner, registration.ownerName);
+        } else {
+            FineService.notifyPolice(level.getServer(), "Véhicule non immatriculé flashé",
+                    "Avis n° " + fine.id + " : " + fine.model + " à " + retained + " km/h. Identifiez le conducteur sur la photo.");
         }
-        LaPapeterieVehicules.LOGGER.info("[Radar {}] {} flashé à {} km/h (retenu {} / limite {}), amende {} pour {}",
-                radarPos.toShortString(), plate, measured, retained, limit, MoneyFormat.format(fine),
-                payer == null ? "personne" : EconomyAPI.getName(payer));
+        LaPapeterieVehicules.LOGGER.info("[Radar {}] Avis n° {} : {} à {} km/h (retenu {} / limite {}), {} — conducteur : {}",
+                radarPos.toShortString(), fine.id, plate, measured, retained, limit, MoneyFormat.format(base),
+                driverName.isEmpty() ? "inconnu" : driverName);
 
-        Component notice = Component.literal("📸 Flashé ! ").withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
-                .append(Component.literal(retained + " km/h retenus pour " + limit + " km/h autorisés — "
-                        + MtsBridge.modelName(vehicle) + " (" + plate + "). ").withStyle(ChatFormatting.WHITE))
-                .append(Component.literal("Amende : " + MoneyFormat.format(fine) + " prélevée sur le compte du titulaire.")
-                        .withStyle(ChatFormatting.GOLD));
-
-        ServerPlayer driverPlayer = driver == null ? null : level.getServer().getPlayerList().getPlayer(driver);
         if (driverPlayer != null) {
             ModNetwork.sendTo(driverPlayer, new FlashPacket());
-            driverPlayer.sendSystemMessage(notice);
+            driverPlayer.sendSystemMessage(Component.literal("📸 Flashé ! ").withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
+                    .append(Component.literal(retained + " km/h retenus pour " + limit + " km/h autorisés. ")
+                            .withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal("Un avis de contravention sera adressé au titulaire de la carte grise.")
+                            .withStyle(ChatFormatting.GOLD)));
         }
-        if (payer != null && !payer.equals(driver)) {
-            ServerPlayer owner = level.getServer().getPlayerList().getPlayer(payer);
-            if (owner != null) {
-                owner.sendSystemMessage(Component.literal("✉ Avis de contravention : ").withStyle(ChatFormatting.GOLD)
-                        .append(Component.literal("votre véhicule " + plate + " a été flashé à " + retained
-                                + " km/h (" + limit + " autorisés). Amende de " + MoneyFormat.format(fine) + ".")
-                                .withStyle(ChatFormatting.WHITE)));
+    }
+
+    /** Choisit le joueur dont le client prendra la photo (le conducteur, sinon le joueur le plus proche). */
+    private static void requestPhoto(ServerLevel level, BlockPos radarPos, Direction facing, EntityVehicleF_Physics vehicle,
+                                     Fine fine, @Nullable ServerPlayer driver, String plate) {
+        Vec3 radarCenter = Vec3.atCenterOf(radarPos);
+        ServerPlayer photographer = null;
+        if (driver != null && driver.level() == level && driver.position().distanceToSqr(radarCenter) < 160 * 160) {
+            photographer = driver;
+        } else {
+            double best = 96 * 96;
+            for (ServerPlayer player : level.players()) {
+                double distance = player.position().distanceToSqr(radarCenter);
+                if (distance < best) {
+                    best = distance;
+                    photographer = player;
+                }
             }
         }
+        if (photographer == null) {
+            return;
+        }
+        Vec3 eye = new Vec3(radarPos.getX() + 0.5 + facing.getStepX() * 0.6, radarPos.getY() + 0.75,
+                radarPos.getZ() + 0.5 + facing.getStepZ() * 0.6);
+        Vec3 target = MtsBridge.position(vehicle).add(0, 0.8, 0);
+        PhotoStore.expect(fine.id, photographer.getUUID());
+        ModNetwork.sendTo(photographer, new FinePackets.TakePhoto(fine.id, eye, target, MtsBridge.id(vehicle),
+                "RADAR AUTOMATIQUE  " + FineService.formatDate(fine.time) + "  Avis n° " + fine.id,
+                fine.measured + " km/h (retenu " + fine.retained + ")  Limite " + fine.limit + "  " + plate));
     }
 }

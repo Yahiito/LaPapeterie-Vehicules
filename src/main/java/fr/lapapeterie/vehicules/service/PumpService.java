@@ -143,15 +143,11 @@ public final class PumpService {
 
         if (cost > 0) {
             EconomyAPI.PaymentResult result = packet.payByCard
-                    ? EconomyAPI.payByCard(player, cost, label)
+                    ? EconomyAPI.payByCard(player, cost, label, packet.pin)
                     : EconomyAPI.payInCash(player, cost);
-            if (result == EconomyAPI.PaymentResult.NO_CARD) {
-                open(player, pump, "Carte bancaire absente ou refusée.", true);
-                return;
-            }
-            if (result == EconomyAPI.PaymentResult.INSUFFICIENT_FUNDS) {
-                open(player, pump, (packet.payByCard ? "Paiement refusé : solde insuffisant (" : "Pas assez de liquide (")
-                        + MoneyFormat.format(cost) + ").", true);
+            if (result != EconomyAPI.PaymentResult.OK) {
+                open(player, pump, packet.payByCard ? EconomyAPI.describe(result, player)
+                        : "Pas assez de liquide (" + MoneyFormat.format(cost) + ").", true);
                 return;
             }
         }

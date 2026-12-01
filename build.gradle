@@ -26,6 +26,9 @@ minecraft {
         configureEach {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'info'
+            // Immersive Vehicles utilise des mixins : leur refmap doit être remappé en environnement de dev.
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
             mods {
                 "${mod_id}" {
                     source sourceSets.main
@@ -47,6 +50,16 @@ repositories {
     }
     // « La Papeterie - Économie » : lancer `./gradlew publishToMavenLocal` dans son dépôt.
     mavenLocal()
+    // Jars locaux optionnels (MinePhone, MCEF) : voir libs/README.md
+    flatDir { dirs 'libs' }
+}
+
+// Intégration MinePhone (optionnelle) : compilée seulement si le jar est présent dans libs/.
+def minephoneJar = file("libs/minephone-${minephone_version}.jar")
+def mcefJar = file("libs/mcef-forge-${mcef_version}.jar")
+if (!minephoneJar.exists()) {
+    sourceSets.main.java.exclude 'fr/lapapeterie/vehicules/compat/minephone/**'
+    logger.lifecycle("MinePhone absent de libs/ : l'appli « Amendes » du téléphone ne sera pas compilée.")
 }
 
 dependencies {
@@ -57,6 +70,15 @@ dependencies {
 
     // La Papeterie - Économie
     implementation fg.deobf("fr.lapapeterie:lapapeterie_economie:${economie_version}")
+
+    // MinePhone : uniquement pour compiler l'appli « Amendes » (et la tester avec runClient si MCEF est là aussi)
+    if (minephoneJar.exists()) {
+        compileOnly fg.deobf("local:minephone:${minephone_version}")
+        if (mcefJar.exists()) {
+            runtimeOnly fg.deobf("local:minephone:${minephone_version}")
+            runtimeOnly fg.deobf("local:mcef-forge:${mcef_version}")
+        }
+    }
 }
 
 tasks.named('processResources', ProcessResources).configure {
