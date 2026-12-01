@@ -139,7 +139,7 @@ public final class PrefectureService {
                 String previous = registration.ownerName;
                 data.transfer(registration, buyer.getUUID(), buyer.getGameProfile().getName());
                 give(buyer, CarteGriseItem.create(registration));
-                buyer.sendSystemMessage(Component.literal("Vous êtes désormais titulaire du véhicule " + registration.plate
+                fr.lapapeterie.vehicules.util.Chat.send(buyer, Component.literal("Vous êtes désormais titulaire du véhicule " + registration.plate
                         + " (" + registration.model + "). Votre carte grise vous a été remise.").withStyle(ChatFormatting.GREEN));
                 LaPapeterieVehicules.LOGGER.info("[Préfecture] {} cède {} de {} à {}", name, registration.plate, previous,
                         buyer.getGameProfile().getName());

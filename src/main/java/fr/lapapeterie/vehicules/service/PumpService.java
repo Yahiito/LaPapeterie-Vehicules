@@ -198,7 +198,7 @@ public final class PumpService {
 
     private static void savePrices(ServerPlayer player, @Nullable BlockEntity be, PumpActionPacket packet) {
         List<VehiclesConfig.FuelProduct> products = VehiclesConfig.fuelProducts();
-        if (be instanceof PriceBoardBlockEntity totem && totem.canManage(player)) {
+        if (be instanceof PriceBoardBlockEntity totem && totem.canEditPrices(player)) {
             apply(totem.prices(), products, packet.prices);
             totem.setStationName(packet.text);
             totem.refreshDisplay();
@@ -210,6 +210,10 @@ public final class PumpService {
         } else if (be instanceof PompeBlockEntity pump && pump.canManage(player)) {
             PriceBoardBlockEntity totem = pump.totem();
             if (totem != null) {
+                if (!totem.canEditPrices(player)) {
+                    sendPump(player, pump, PumpStatePacket.Mode.CONFIG_PUMP, "Seul le gérant qui a relié cette station peut changer ses prix.", true);
+                    return;
+                }
                 apply(totem.prices(), products, packet.prices);
                 totem.refreshDisplay();
                 refreshStation(player.level(), totem.getBlockPos());
@@ -413,7 +417,7 @@ public final class PumpService {
         LaPapeterieVehicules.LOGGER.info("[Station {}] {} : {} de {} pour {}", pump.getBlockPos().toShortString(),
                 session.playerName, units(served, session.unit), session.product, MoneyFormat.format(cost));
         if (player != null) {
-            player.sendSystemMessage(Component.literal("⛽ " + reason + " ").withStyle(ChatFormatting.GOLD)
+            fr.lapapeterie.vehicules.util.Chat.send(player, Component.literal("⛽ " + reason + " ").withStyle(ChatFormatting.GOLD)
                     .append(Component.literal(units(served, session.unit) + " de " + session.product + " à "
                             + MoneyFormat.format(session.unitPrice) + "/" + session.unit + " = ").withStyle(ChatFormatting.WHITE))
                     .append(Component.literal(MoneyFormat.format(cost)).withStyle(ChatFormatting.YELLOW))

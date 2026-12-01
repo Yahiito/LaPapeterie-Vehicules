@@ -64,7 +64,7 @@ public final class FinesClient {
 
     public static void notice(String title, String body) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player != null) {
+        if (minecraft.player != null && !net.minecraftforge.fml.ModList.get().isLoaded("minephone")) {
             minecraft.player.sendSystemMessage(Component.literal("✉ " + title + " : ").withStyle(ChatFormatting.GOLD)
                     .append(Component.literal(body).withStyle(ChatFormatting.WHITE))
                     .append(Component.literal(phoneNotifier != null || net.minecraftforge.fml.ModList.get().isLoaded("minephone") ? "  (appli Amendes)" : "  (/amendes)").withStyle(ChatFormatting.GRAY)));

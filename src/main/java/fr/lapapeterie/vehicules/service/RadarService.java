@@ -100,7 +100,7 @@ public final class RadarService {
 
         if (driverPlayer != null) {
             ModNetwork.sendTo(driverPlayer, new FlashPacket());
-            driverPlayer.sendSystemMessage(Component.literal("📸 Flashé ! ").withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
+            fr.lapapeterie.vehicules.util.Chat.send(driverPlayer, Component.literal("📸 Flashé ! ").withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
                     .append(Component.literal(retained + " km/h retenus pour " + limit + " km/h autorisés. ")
                             .withStyle(ChatFormatting.WHITE))
                     .append(Component.literal("Un avis de contravention sera adressé au titulaire de la carte grise.")

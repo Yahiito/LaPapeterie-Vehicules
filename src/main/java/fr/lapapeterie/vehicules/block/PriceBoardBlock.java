@@ -114,7 +114,7 @@ public class PriceBoardBlock extends FacingEntityBlock implements Multiblock.Mas
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer
                 && level.getBlockEntity(pos) instanceof PriceBoardBlockEntity totem) {
-            if (totem.canManage(serverPlayer)) {
+            if (totem.canEditPrices(serverPlayer)) {
                 PumpService.openTotemConfig(serverPlayer, totem);
             } else {
                 serverPlayer.displayClientMessage(Component.literal("Station " + totem.getStationName()

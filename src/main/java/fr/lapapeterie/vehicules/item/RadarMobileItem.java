@@ -70,7 +70,7 @@ public class RadarMobileItem extends Item {
         RegistrationData.Registration registration = RegistrationData.get(serverPlayer.server).byVehicle(MtsBridge.id(best));
         double speed = MtsBridge.speedKmh(best);
         int distance = (int) Math.round(MtsBridge.position(best).distanceTo(eye));
-        serverPlayer.sendSystemMessage(Component.literal("Radar : ").withStyle(ChatFormatting.AQUA)
+        fr.lapapeterie.vehicules.util.Chat.send(serverPlayer, Component.literal("Radar : ").withStyle(ChatFormatting.AQUA)
                 .append(Component.literal(String.format(Locale.ROOT, "%.0f km/h", speed)).withStyle(ChatFormatting.YELLOW))
                 .append(Component.literal(" à " + distance + " m — " + MtsBridge.modelName(best) + " — ").withStyle(ChatFormatting.GRAY))
                 .append(registration != null

@@ -103,6 +103,7 @@ public class StationLinkerItem extends Item {
                 return InteractionResult.FAIL;
             }
             pump.linkTo(totemPos);
+            totem.setLinker(player);
             say(serverPlayer, "Pompe reliée à la station « " + totem.getStationName() + " ».", false);
             level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 0.6F, 1.2F);
             return InteractionResult.SUCCESS;

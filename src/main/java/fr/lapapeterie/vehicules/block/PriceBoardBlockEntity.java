@@ -16,6 +16,9 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
 
     private final StationPrices prices = new StationPrices();
     private String stationName = "LA PAPETERIE";
+    /** Joueur qui a relié les pompes : lui seul (ou un admin) peut changer les prix. */
+    @org.jetbrains.annotations.Nullable
+    private java.util.UUID linker;
     /** Liste affichée (synchronisée vers les clients). */
     private List<StationPrices.Display> display = new ArrayList<>();
 
@@ -25,6 +28,20 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
 
     public StationPrices prices() {
         return prices;
+    }
+
+    public void setLinker(net.minecraft.world.entity.player.Player player) {
+        linker = player.getUUID();
+        setChanged();
+    }
+
+    /** Changer les prix : le joueur qui a relié la station (à défaut le poseur), ou un admin. */
+    public boolean canEditPrices(net.minecraft.server.level.ServerPlayer player) {
+        if (player.hasPermissions(2)) {
+            return true;
+        }
+        java.util.UUID manager = linker != null ? linker : owner;
+        return manager != null && manager.equals(player.getUUID());
     }
 
     public String getStationName() {
@@ -64,6 +81,9 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
         super.saveAdditional(tag);
         tag.put("Prix", prices.save());
         tag.putString("NomStation", stationName);
+        if (linker != null) {
+            tag.putUUID("Lieur", linker);
+        }
         tag.put("Affichage", StationPrices.saveDisplay(display));
     }
 
@@ -71,6 +91,7 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
     public void load(CompoundTag tag) {
         super.load(tag);
         prices.load(tag.getCompound("Prix"));
+        linker = tag.hasUUID("Lieur") ? tag.getUUID("Lieur") : null;
         if (tag.contains("NomStation")) {
             stationName = tag.getString("NomStation");
         }
