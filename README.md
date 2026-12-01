@@ -22,6 +22,7 @@
 - [Configuration](#%EF%B8%8F-configuration)
 - [Compiler le mod](#%EF%B8%8F-compiler-le-mod)
 - [Fonctionnement technique](#-fonctionnement-technique)
+- [Mods de la suite « La Papeterie »](#-mods-de-la-suite--la-papeterie-)
 - [Licence et crédits](#-licence-et-crédits)
 
 ## ✨ Fonctionnalités
@@ -87,7 +88,7 @@
 | [Immersive Vehicles](https://www.curseforge.com/minecraft/mc-mods/minecraft-transport-simulator) | 24.0.0 ou plus |
 | [La Papeterie - Économie](https://github.com/Yahiito/LaPapeterie-Economie) | 1.0.0 ou plus |
 | Un pack de véhicules pour Immersive Vehicles | au choix |
-| MinePhone *(optionnel)* | 1.4.0, pour l'appli « Amendes » |
+| [MinePhone](https://github.com/Bready214/LaPapeterie-MinePhone) *(optionnel)* | 1.4.0, pour l'appli « Amendes » |
 
 Placer les trois jars dans le dossier `mods/` **du serveur et des clients**. Les blocs sont dans l'onglet créatif **« La Papeterie - Véhicules »**.
 
@@ -183,6 +184,22 @@ Immersive Vehicles est récupéré automatiquement depuis CurseForge (via [Curse
 - Toutes les interactions avec Immersive Vehicles passent par une seule classe, [`MtsBridge`](src/main/java/fr/lapapeterie/vehicules/mts/MtsBridge.java) : lister les véhicules, lire la vitesse et le conducteur, remplir le réservoir, écrire la plaque. Si l'API d'Immersive Vehicles évolue, c'est le seul fichier à adapter.
 - Le remplissage passe par le réservoir officiel du véhicule, donc la synchronisation client est gérée par Immersive Vehicles lui-même.
 - Toute la logique (paiements, amendes, immatriculations) s'exécute côté serveur ; les écrans ne font qu'envoyer des demandes qui sont revérifiées par le serveur (distance, droits, solde).
+
+## 🧾 Mods de la suite « La Papeterie »
+
+| Mod | Auteur | Description |
+|---|---|---|
+| [La Papeterie - Économie](https://github.com/Yahiito/LaPapeterie-Economie) | Yahiito | Euros, comptes bancaires, cartes bancaires avec code, distributeurs. |
+| [La Papeterie - Véhicules](https://github.com/Yahiito/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
+| [La Papeterie - MinePhone](https://github.com/Bready214/LaPapeterie-MinePhone) | Bready | Téléphones fonctionnels : carte SIM, appels, messages, photos, store d'applications, MineChats. |
+| [La Papeterie - Electricity](https://github.com/Bready214/LaPapeterie-Electricity) | Bready | Électricité réaliste : volts, ampères, câbles, générateurs, batteries et machines. |
+| [La Papeterie - CinemaTV](https://github.com/Bready214/LaPapeterie-CinemaTV) | Bready | Écrans de cinéma et télévisions avec un OS intégré et un navigateur web. |
+| [La Papeterie - ColonyLife](https://github.com/Bready214/LaPapeterie-ColonyLife) | Bready | Citoyens MineColonies vivants : discussions par IA, mémoire, affinité. |
+| [La Papeterie - PersoManager](https://github.com/Bready214/LaPapeterie-PersoManager) | Bready | Création et personnalisation du personnage (taille, carrure, tête, couleur, nom RP). |
+| [La Papeterie - ArchitectureCraft](https://github.com/Bready214/LaPapeterie-ArchitectureCraft) | Bready | Portage 1.20.1 d'ArchitectureCraft : toits, colonnes, arches, fenêtres, escaliers… |
+| [La Papeterie - MalisisDoors](https://github.com/Bready214/LaPapeterie-MalisisDoors) | Bready | Portage 1.20.1 de MalisisDoors : portes animées et coulissantes, rideaux, digicode… |
+| [La Papeterie - FlenixRoads](https://github.com/Bready214/LaPapeterie-FlenixRoads) | Bready | Portage 1.20.1 de FlenixRoads : routes à hauteur variable, peintures au sol, trottoirs. |
+| [La Papeterie - EarthHudFix](https://github.com/Bready214/LaPapeterie-EarthHudFix) | Bready | Masque les lignes de debug d'Earth Platform quand l'écran F3 est fermé. |
 
 ## 📄 Licence et crédits
 
