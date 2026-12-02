@@ -31,4 +31,8 @@ public final class ClientPacketHandler {
     public static void handleRadar(RadarStatePacket packet) {
         Minecraft.getInstance().setScreen(new RadarScreen(packet));
     }
+
+    public static void handleTotemStyle(fr.lapapeterie.vehicules.network.TotemStylePacket packet) {
+        Minecraft.getInstance().setScreen(new TotemStyleScreen(packet));
+    }
 }

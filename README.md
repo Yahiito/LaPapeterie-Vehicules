@@ -29,7 +29,8 @@
 
 ### ⛽ Station-service
 - **Pompe à essence** de 2 blocs de haut, avec un **écran animé** : prix au litre, **montant et litres qui défilent pendant le plein**, et le tableau des prix de la station. Au repos, l'écran fait défiler les carburants.
-- **Totem de prix** de 2 × 5 blocs (mât orange, enseigne au nom de la station, une ligne lumineuse par carburant façon « 1.820 »).
+- **Totem de prix** plein et **personnalisable** : 2 × 5 blocs à la pose, de **1 à 4 blocs de large** et **2 à 12 de haut** (par exemple 2 × 8), enseigne au nom de la station, une ligne lumineuse par carburant façon « 1.820 », **prix sur une face ou sur les deux** et couleur d'accent au choix (orange, bleu, rouge, vert, jaune, violet, gris).
+- **Clé d'Immersive Vehicles** (`mts:mts.wrench`) : clic droit sur le totem (gérant ou admin) pour changer sa taille, le passer en double face et choisir sa couleur, avec un aperçu. Le totem s'agrandit vers la droite et vers le haut ; s'il n'y a pas la place, la taille ne change pas.
 - **Prix par station avec l'outil de liaison** : chaque totem forme une station avec ses propres prix. Avec l'**outil de liaison**, clic droit sur un totem pour le sélectionner, puis clic droit sur les pompes à relier (accroupi + clic droit sur une pompe pour la délier). Changer un prix au totem, ou depuis une pompe reliée, met à jour **le totem et toutes les pompes de cette station**, et uniquement elles. Une pompe non reliée garde ses propres prix.
 - La pompe détecte le véhicule Immersive Vehicles le plus proche (8 blocs par défaut) et affiche son **modèle**, sa **plaque** et sa **jauge**, avec le nom du carburant contenu (SP95, Gazole... ou « Lave » pour le carburant de base d'Immersive Vehicles).
 - Carburants **Gazole, SP95-E10, SP98, E85, recharge électrique** (configurables). Les carburants que le moteur n'accepte pas sont grisés.
@@ -107,6 +108,7 @@ Placer les trois jars dans le dossier `mods/` **du serveur et des clients**. Les
 1. Posez des pompes : vous en êtes le gérant.
 2. Accroupi + clic droit sur une pompe pour fixer vos prix et voir votre chiffre d'affaires.
 3. L'argent des ventes arrive directement sur votre compte en banque.
+4. Posez un totem, puis faites clic droit dessus avec la **clé d'Immersive Vehicles** pour choisir sa taille (ex. 2 × 8), le **double face** et sa couleur.
 
 **Immatriculer un véhicule**
 1. Conduisez votre véhicule jusqu'à une borne de la préfecture.

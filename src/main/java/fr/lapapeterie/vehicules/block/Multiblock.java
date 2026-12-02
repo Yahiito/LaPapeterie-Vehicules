@@ -7,6 +7,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -16,6 +17,81 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public final class Multiblock {
     private Multiblock() {}
+
+    /** Pendant un redimensionnement, retirer une partie ne doit pas casser le bloc principal. */
+    private static boolean resizing;
+
+    /** Taille maximale d'une structure (limites des propriétés de {@link StructurePartBlock}). */
+    public static final int MAX_PARTS_X = 4;
+    public static final int MAX_PARTS_Y = 16;
+
+    public static boolean isResizing() {
+        return resizing;
+    }
+
+    private static boolean isPartOf(Level level, BlockPos pos, BlockPos origin) {
+        BlockState state = level.getBlockState(pos);
+        return state.is(ModBlocks.PARTIE.get()) && StructurePartBlock.masterPos(state, pos).equals(origin);
+    }
+
+    /** La zone {@code width x height} peut-elle accueillir la structure (en dehors de ses propres parties) ? */
+    public static boolean canResize(Level level, BlockPos origin, Direction facing, int width, int height) {
+        for (int dx = 0; dx < width; dx++) {
+            for (int dy = 0; dy < height; dy++) {
+                if (dx == 0 && dy == 0) {
+                    continue;
+                }
+                BlockPos pos = partPos(origin, facing, dx, dy);
+                if (pos.getY() >= level.getMaxBuildHeight()) {
+                    return false;
+                }
+                if (!isPartOf(level, pos, origin) && !level.getBlockState(pos).canBeReplaced()) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Change la taille d'une structure déjà posée (à vérifier avant avec {@link #canResize}). */
+    public static void resize(Level level, BlockPos origin, Direction facing, int width, int height) {
+        resizing = true;
+        try {
+            for (int dx = 0; dx < MAX_PARTS_X; dx++) {
+                for (int dy = 0; dy < MAX_PARTS_Y; dy++) {
+                    BlockPos pos = partPos(origin, facing, dx, dy);
+                    if ((dx >= width || dy >= height) && isPartOf(level, pos, origin)) {
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+                    }
+                }
+            }
+            for (int dx = 0; dx < width; dx++) {
+                for (int dy = 0; dy < height; dy++) {
+                    BlockPos pos = partPos(origin, facing, dx, dy);
+                    if ((dx != 0 || dy != 0) && !isPartOf(level, pos, origin)) {
+                        level.setBlock(pos, ModBlocks.PARTIE.get().defaultBlockState()
+                                .setValue(StructurePartBlock.FACING, facing)
+                                .setValue(StructurePartBlock.PX, dx)
+                                .setValue(StructurePartBlock.PY, dy), Block.UPDATE_ALL);
+                    }
+                }
+            }
+        } finally {
+            resizing = false;
+        }
+    }
+
+    /** Retire toutes les parties qui dépendent de ce bloc principal, quelle que soit la taille. */
+    public static void removeAllParts(Level level, BlockPos origin, Direction facing) {
+        for (int dx = 0; dx < MAX_PARTS_X; dx++) {
+            for (int dy = 0; dy < MAX_PARTS_Y; dy++) {
+                BlockPos pos = partPos(origin, facing, dx, dy);
+                if ((dx != 0 || dy != 0) && isPartOf(level, pos, origin)) {
+                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+                }
+            }
+        }
+    }
 
     /** Bloc principal d'une structure. */
     public interface Master {

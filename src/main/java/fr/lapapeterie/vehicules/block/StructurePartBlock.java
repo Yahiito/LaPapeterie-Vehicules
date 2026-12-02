@@ -28,8 +28,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class StructurePartBlock extends Block {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
-    public static final IntegerProperty PX = IntegerProperty.create("px", 0, 2);
-    public static final IntegerProperty PY = IntegerProperty.create("py", 0, 5);
+    public static final IntegerProperty PX = IntegerProperty.create("px", 0, 3);
+    public static final IntegerProperty PY = IntegerProperty.create("py", 0, 15);
 
     public StructurePartBlock(Properties properties) {
         super(properties);
@@ -90,7 +90,7 @@ public class StructurePartBlock extends Block {
     @Override
     @SuppressWarnings("deprecation")
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
-        if (!state.is(newState.getBlock()) && !level.isClientSide) {
+        if (!state.is(newState.getBlock()) && !level.isClientSide && !Multiblock.isResizing()) {
             BlockPos master = masterPos(state, pos);
             if (level.getBlockState(master).getBlock() instanceof Multiblock.Master) {
                 level.destroyBlock(master, true);

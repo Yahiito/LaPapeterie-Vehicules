@@ -9,7 +9,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(LaPapeterieVehicules.MODID, "main"),
@@ -66,6 +66,14 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(FinePackets.PhotoChunk.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(FinePackets.PhotoChunk::encode).decoder(FinePackets.PhotoChunk::decode)
                 .consumerMainThread(FinePackets.PhotoChunk::handle).add();
+
+        // Personnalisation du totem (clé d'Immersive Vehicles)
+        CHANNEL.messageBuilder(TotemStylePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(TotemStylePacket::encode).decoder(TotemStylePacket::new)
+                .consumerMainThread(TotemStylePacket::handle).add();
+        CHANNEL.messageBuilder(TotemStyleSavePacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(TotemStyleSavePacket::encode).decoder(TotemStyleSavePacket::new)
+                .consumerMainThread(TotemStyleSavePacket::handle).add();
     }
 
     public static void sendTo(ServerPlayer player, Object message) {

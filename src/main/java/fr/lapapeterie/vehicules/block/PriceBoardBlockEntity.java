@@ -13,6 +13,20 @@ import java.util.List;
 /** Totem de prix : prix de la station et nom affiché, partagés avec les pompes du même gérant. */
 public class PriceBoardBlockEntity extends OwnedBlockEntity {
     public static final int MAX_NAME = 20;
+    public static final int MIN_WIDTH = 1;
+    public static final int MAX_WIDTH = 4;
+    public static final int MIN_HEIGHT = 2;
+    public static final int MAX_HEIGHT = 12;
+    /** Couleurs d'accent proposées (enseigne, bandeau, chapeau du totem). */
+    public static final int[] ACCENTS = {0xF29100, 0x1F6FD1, 0xD32F2F, 0x2E9D4A, 0xF2C200, 0x7E57C2, 0x8A8F96};
+    public static final String[] ACCENT_NAMES = {"Orange", "Bleu", "Rouge", "Vert", "Jaune", "Violet", "Gris"};
+
+    /** Taille du totem en blocs (le bloc principal est en bas à gauche, vu de face). */
+    private int width = 2;
+    private int height = 5;
+    /** Prix affichés sur les deux faces. */
+    private boolean doubleSided;
+    private int accent;
 
     private final StationPrices prices = new StationPrices();
     private String stationName = "LA PAPETERIE";
@@ -64,6 +78,45 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
         stationName = trimmed.isEmpty() ? "LA PAPETERIE" : trimmed.substring(0, Math.min(MAX_NAME, trimmed.length()));
     }
 
+    public int getWidth() {
+        return width;
+    }
+
+    public int getHeight() {
+        return height;
+    }
+
+    public boolean isDoubleSided() {
+        return doubleSided;
+    }
+
+    public int getAccentIndex() {
+        return accent;
+    }
+
+    public int getAccentColor() {
+        return 0xFF000000 | ACCENTS[accent];
+    }
+
+    /** Nouvelle taille (les blocs de structure doivent déjà avoir été posés). */
+    public void setSize(int width, int height) {
+        this.width = clampWidth(width);
+        this.height = clampHeight(height);
+    }
+
+    public void setStyle(boolean doubleSided, int accent) {
+        this.doubleSided = doubleSided;
+        this.accent = Math.floorMod(accent, ACCENTS.length);
+    }
+
+    public static int clampWidth(int w) {
+        return Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, w));
+    }
+
+    public static int clampHeight(int h) {
+        return Math.max(MIN_HEIGHT, Math.min(MAX_HEIGHT, h));
+    }
+
     public List<StationPrices.Display> getDisplay() {
         return display;
     }
@@ -84,7 +137,7 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
 
     @Override
     public AABB getRenderBoundingBox() {
-        return new AABB(worldPosition).inflate(2.5, 0, 2.5).expandTowards(0, 5, 0);
+        return new AABB(worldPosition).inflate(MAX_WIDTH + 0.5, 0, MAX_WIDTH + 0.5).expandTowards(0, height, 0);
     }
 
     @Override
@@ -97,6 +150,10 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
             tag.putUUID("Lieur", linker);
         }
         tag.put("Affichage", StationPrices.saveDisplay(display));
+        tag.putInt("Largeur", width);
+        tag.putInt("Hauteur", height);
+        tag.putBoolean("DoubleFace", doubleSided);
+        tag.putInt("Couleur", accent);
     }
 
     @Override
@@ -109,5 +166,10 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
             stationName = tag.getString("NomStation");
         }
         display = StationPrices.loadDisplay(tag, "Affichage");
+        // Anciens totems (avant la personnalisation) : 2 × 5, une seule face
+        width = tag.contains("Largeur") ? clampWidth(tag.getInt("Largeur")) : 2;
+        height = tag.contains("Hauteur") ? clampHeight(tag.getInt("Hauteur")) : 5;
+        doubleSided = tag.getBoolean("DoubleFace");
+        accent = Math.floorMod(tag.getInt("Couleur"), ACCENTS.length);
     }
 }
