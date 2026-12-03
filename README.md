@@ -177,6 +177,11 @@ Les cartes grises sont sauvegardées dans `<monde>/data/lapapeterie_immatriculat
 - Le remplissage passe par le réservoir officiel du véhicule, donc la synchronisation client est gérée par Immersive Vehicles lui-même.
 - Toute la logique (paiements, amendes, immatriculations) s'exécute côté serveur ; les écrans ne font qu'envoyer des demandes qui sont revérifiées par le serveur (distance, droits, solde).
 
+### 🖼️ Qualité des textures
+
+Les textures sont en **64x64 par défaut**. Les textures d'origine (16x16 / 32x32) sont conservées dans `src/main/resources/lapapeterie_quality/low/` pour une future option de qualité (low / medium / high).
+Pour repasser une texture ajoutée en 64x64 : `java tools/Upscale64.java .` (agrandissement Scale2x, l'original est sauvegardé automatiquement).
+
 ## 🛠️ Compiler depuis les sources
 
 Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un JDK 17 si besoin).
