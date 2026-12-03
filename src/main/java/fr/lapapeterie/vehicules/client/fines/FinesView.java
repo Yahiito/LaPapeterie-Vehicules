@@ -228,7 +228,7 @@ public class FinesView {
     private void renderRow(GuiGraphics g, Font font, FineView fine, int x, int y, int w, int h) {
         g.fill(x, y, x + w, y + h, CARD);
         g.fill(x, y, x + 2, y + h, statusColor(fine));
-        String date = new SimpleDateFormat("dd/MM HH:mm", Locale.FRANCE).format(new Date(fine.time()));
+        String date = fr.lapapeterie.vehicules.util.GameDate.format(fine.time(), true);
         g.drawString(font, "n° " + fine.id() + " · " + date, x + 6, y + 3, SUB, false);
         String amount = MoneyFormat.format(fine.amount());
         g.drawString(font, amount, x + w - 4 - font.width(amount), y + 3, TEXT, false);
@@ -296,7 +296,7 @@ public class FinesView {
         }
         cy += photoH + 6;
 
-        String date = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.FRANCE).format(new Date(fine.time()));
+        String date = fr.lapapeterie.vehicules.util.GameDate.format(fine.time(), true);
         cy = line(g, font, x, cy, w, "Date", date);
         cy = line(g, font, x, cy, w, "Lieu", fine.place());
         cy = line(g, font, x, cy, w, "Véhicule", fine.model());

@@ -20,7 +20,7 @@ import java.util.UUID;
  * Seul le client à qui le serveur a demandé la photo peut l'envoyer.
  */
 public final class PhotoStore {
-    public static final int MAX_SIZE = 512 * 1024;
+    public static final int MAX_SIZE = 2 * 1024 * 1024;
     private static final long UPLOAD_TIMEOUT_MS = 60_000;
     private static final byte[] JPEG_MAGIC = {(byte) 0xFF, (byte) 0xD8};
 

@@ -26,6 +26,10 @@
 
 ## ✨ Fonctionnalités
 
+### Nouveautés 1.3.0
+- **Date commune** : amendes, carte grise et fichier des immatriculations affichent la date du calendrier du monde de MinePhone (jour/mois/année du monde, heure du jeu).
+- **Photo radar en haute qualité** : 1280 × 720, téléobjectif serré sur le véhicule, réduction lissée et JPEG 92 % pour reconnaître le conducteur.
+
 ### ⛽ Station-service
 - **Pompe à essence** de 2 blocs de haut, avec un **écran animé** : prix au litre, **montant et litres qui défilent pendant le plein**, et le tableau des prix de la station. Au repos, l'écran fait défiler les carburants.
 - **Totem de prix** plein et **personnalisable** : 2 × 5 blocs à la pose, de **1 à 4 blocs de large** et **2 à 12 de haut** (par exemple 2 × 8), enseigne au nom de la station, une ligne lumineuse par carburant façon « 1.820 », **prix sur une face ou sur les deux** et couleur d'accent au choix (orange, bleu, rouge, vert, jaune, violet, gris).

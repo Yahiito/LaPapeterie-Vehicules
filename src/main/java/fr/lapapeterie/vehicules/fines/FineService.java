@@ -266,6 +266,6 @@ public final class FineService {
     }
 
     public static String formatDate(long time) {
-        return new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.FRANCE).format(new Date(time));
+        return fr.lapapeterie.vehicules.util.GameDate.format(time, true);
     }
 }

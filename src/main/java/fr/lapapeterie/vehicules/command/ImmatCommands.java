@@ -49,11 +49,10 @@ public final class ImmatCommands {
             ctx.getSource().sendFailure(Component.literal("Aucun véhicule immatriculé " + RegistrationData.normalize(plate) + "."));
             return 0;
         }
-        SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy HH:mm");
         ctx.getSource().sendSuccess(() -> Component.literal("— Fichier des immatriculations : " + r.plate + " —").withStyle(ChatFormatting.AQUA), false);
         ctx.getSource().sendSuccess(() -> Component.literal("Modèle : " + r.model).withStyle(ChatFormatting.GRAY), false);
         ctx.getSource().sendSuccess(() -> Component.literal("Titulaire : " + r.ownerName).withStyle(ChatFormatting.GRAY), false);
-        ctx.getSource().sendSuccess(() -> Component.literal("Depuis le : " + format.format(new Date(r.date))
+        ctx.getSource().sendSuccess(() -> Component.literal("Depuis le : " + fr.lapapeterie.vehicules.util.GameDate.format(r.date, true)
                 + "  (formule n° " + r.serial + ")").withStyle(ChatFormatting.GRAY), false);
         return 1;
     }

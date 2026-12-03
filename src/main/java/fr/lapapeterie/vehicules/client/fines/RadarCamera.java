@@ -40,8 +40,8 @@ import java.util.Arrays;
  */
 @Mod.EventBusSubscriber(modid = LaPapeterieVehicules.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class RadarCamera {
-    public static final int WIDTH = 384;
-    public static final int HEIGHT = 216;
+    public static final int WIDTH = 1280;
+    public static final int HEIGHT = 720;
 
     private static FinePackets.TakePhoto pending;
 
@@ -99,7 +99,10 @@ public final class RadarCamera {
         camera.yHeadRotO = yaw;
 
         RenderTarget target3d = minecraft.getMainRenderTarget();
+        // Téléobjectif : champ de vision serré sur le véhicule pour reconnaître le conducteur
+        int previousFov = minecraft.options.fov().get();
         try {
+            minecraft.options.fov().set(30);
             minecraft.options.setCameraType(CameraType.FIRST_PERSON);
             minecraft.setCameraEntity(camera);
             minecraft.gameRenderer.setRenderHand(false);
@@ -110,6 +113,7 @@ public final class RadarCamera {
             LaPapeterieVehicules.LOGGER.warn("Photo radar impossible (shaders ?)", t);
             return null;
         } finally {
+            minecraft.options.fov().set(previousFov);
             minecraft.gameRenderer.setRenderHand(true);
             minecraft.setCameraEntity(previousCamera == null ? minecraft.player : previousCamera);
             minecraft.options.setCameraType(previousType);
@@ -125,27 +129,39 @@ public final class RadarCamera {
         int cropH = cropW * 9 / 16;
         int offX = (srcW - cropW) / 2;
         int offY = (srcH - cropH) / 2;
-        BufferedImage image = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
-        for (int y = 0; y < HEIGHT; y++) {
-            int sy = offY + y * cropH / HEIGHT;
-            for (int x = 0; x < WIDTH; x++) {
-                int sx = offX + x * cropW / WIDTH;
-                int abgr = shot.getPixelRGBA(sx, sy);
-                int rgb = ((abgr & 0xFF) << 16) | (abgr & 0xFF00) | ((abgr >> 16) & 0xFF);
-                image.setRGB(x, y, rgb);
+        // Réduction par moyenne de zone (pas de crénelage), jamais d'agrandissement au-delà de la capture
+        int outW = Math.min(WIDTH, cropW), outH = outW * 9 / 16;
+        BufferedImage image = new BufferedImage(outW, outH, BufferedImage.TYPE_INT_RGB);
+        for (int y = 0; y < outH; y++) {
+            int sy0 = offY + y * cropH / outH, sy1 = Math.max(sy0 + 1, offY + (y + 1) * cropH / outH);
+            for (int x = 0; x < outW; x++) {
+                int sx0 = offX + x * cropW / outW, sx1 = Math.max(sx0 + 1, offX + (x + 1) * cropW / outW);
+                long r = 0, gg = 0, b = 0, n = 0;
+                for (int yy = sy0; yy < sy1 && yy < srcH; yy++)
+                    for (int xx = sx0; xx < sx1 && xx < srcW; xx++) {
+                        int abgr = shot.getPixelRGBA(xx, yy);
+                        r += abgr & 0xFF;
+                        gg += (abgr >> 8) & 0xFF;
+                        b += (abgr >> 16) & 0xFF;
+                        n++;
+                    }
+                if (n == 0) n = 1;
+                image.setRGB(x, y, (int) (r / n) << 16 | (int) (gg / n) << 8 | (int) (b / n));
             }
         }
+        final int WIDTH = outW, HEIGHT = outH;
+        float ui = HEIGHT / 216f;
 
         // Bandeau façon cliché radar
         Graphics2D g = image.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setColor(new Color(0, 0, 0, 170));
-        g.fillRect(0, HEIGHT - 30, WIDTH, 30);
-        g.setFont(new java.awt.Font(java.awt.Font.MONOSPACED, java.awt.Font.BOLD, 11));
+        g.fillRect(0, HEIGHT - Math.round(30 * ui), WIDTH, Math.round(30 * ui));
+        g.setFont(new java.awt.Font(java.awt.Font.MONOSPACED, java.awt.Font.BOLD, Math.round(11 * ui)));
         g.setColor(new Color(255, 214, 0));
-        g.drawString(request.caption1(), 6, HEIGHT - 18);
+        g.drawString(request.caption1(), Math.round(6 * ui), HEIGHT - Math.round(18 * ui));
         g.setColor(Color.WHITE);
-        g.drawString(request.caption2(), 6, HEIGHT - 5);
+        g.drawString(request.caption2(), Math.round(6 * ui), HEIGHT - Math.round(5 * ui));
         g.dispose();
 
         ImageWriter writer = ImageIO.getImageWritersByFormatName("jpeg").next();
@@ -154,7 +170,7 @@ public final class RadarCamera {
             writer.setOutput(stream);
             ImageWriteParam param = writer.getDefaultWriteParam();
             param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
-            param.setCompressionQuality(0.82F);
+            param.setCompressionQuality(0.92F);
             writer.write(null, new IIOImage(image, null, null), param);
         } finally {
             writer.dispose();

@@ -54,9 +54,8 @@ public class CarteGriseItem extends Item {
             tooltip.add(Component.literal("Document vierge").withStyle(ChatFormatting.GRAY));
             return;
         }
-        SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy");
         tooltip.add(Component.literal("A. Immatriculation : " + tag.getString("Immatriculation")).withStyle(ChatFormatting.WHITE));
-        tooltip.add(Component.literal("B. Date : " + format.format(new Date(tag.getLong("Date")))).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("B. Date : " + fr.lapapeterie.vehicules.util.GameDate.format(tag.getLong("Date"), false)).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("C.1 Titulaire : " + tag.getString("TitulaireNom")).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("D.3 Modèle : " + tag.getString("Modele")).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("N° de formule : " + tag.getInt("Serie")).withStyle(ChatFormatting.DARK_GRAY));
