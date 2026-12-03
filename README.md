@@ -16,14 +16,13 @@
 ## Sommaire
 
 - [Fonctionnalités](#-fonctionnalités)
-- [Prérequis et installation](#-prérequis-et-installation)
-- [Guide de jeu](#-guide-de-jeu)
-- [Commandes](#-commandes)
-- [Configuration](#%EF%B8%8F-configuration)
-- [Compiler le mod](#%EF%B8%8F-compiler-le-mod)
+- [Installation](#-installation)
+- [Prise en main](#-prise-en-main)
+- [Commandes et configuration](#-commandes-et-configuration)
 - [Fonctionnement technique](#-fonctionnement-technique)
-- [Mods de la suite « La Papeterie »](#-mods-de-la-suite--la-papeterie-)
-- [Licence et crédits](#-licence-et-crédits)
+- [Compiler depuis les sources](#-compiler-depuis-les-sources)
+- [La suite La Papeterie](#-la-suite-la-papeterie)
+- [Crédits et licence](#-crédits-et-licence)
 
 ## ✨ Fonctionnalités
 
@@ -85,7 +84,7 @@
 - Paiement par **carte bancaire avec code** des frais (immatriculation, duplicata, cession).
 - `/immat <plaque>` permet aux forces de l'ordre (admins) de consulter le **fichier des immatriculations**.
 
-## 📦 Prérequis et installation
+## 📦 Installation
 
 | Mod | Version |
 |---|---|
@@ -97,7 +96,7 @@
 
 Placer les trois jars dans le dossier `mods/` **du serveur et des clients**. Les blocs sont dans l'onglet créatif **« La Papeterie - Véhicules »**.
 
-## 🎮 Guide de jeu
+## 🎮 Prise en main
 
 **Faire le plein**
 1. Garez-vous à côté d'une pompe et faites clic droit dessus.
@@ -119,7 +118,9 @@ Placer les trois jars dans le dossier `mods/` **du serveur et des clients**. Les
 1. Posez un radar automatique au bord de la route.
 2. Clic droit (propriétaire ou admin) pour régler la limitation et la portée.
 
-## 💬 Commandes
+## 💬 Commandes et configuration
+
+### Commandes
 
 | Commande | Permission | Effet |
 |---|---|---|
@@ -140,7 +141,7 @@ Placer les trois jars dans le dossier `mods/` **du serveur et des clients**. Les
 
 Les commandes bancaires (`/solde`, `/virement`, `/eco ...`) sont fournies par *La Papeterie - Économie*.
 
-## ⚙️ Configuration
+### Configuration
 
 Fichier : `<monde>/serverconfig/lapapeterie_vehicules-server.toml`
 
@@ -166,7 +167,13 @@ Le **fluide** doit correspondre aux carburants acceptés par les moteurs dans la
 
 Les cartes grises sont sauvegardées dans `<monde>/data/lapapeterie_immatriculations.dat`, les avis dans `<monde>/data/lapapeterie_amendes.dat` et les photos dans `<monde>/lapapeterie_photos/`.
 
-## 🛠️ Compiler le mod
+## 🔧 Fonctionnement technique
+
+- Toutes les interactions avec Immersive Vehicles passent par une seule classe, [`MtsBridge`](src/main/java/fr/lapapeterie/vehicules/mts/MtsBridge.java) : lister les véhicules, lire la vitesse et le conducteur, remplir le réservoir, écrire la plaque. Si l'API d'Immersive Vehicles évolue, c'est le seul fichier à adapter.
+- Le remplissage passe par le réservoir officiel du véhicule, donc la synchronisation client est gérée par Immersive Vehicles lui-même.
+- Toute la logique (paiements, amendes, immatriculations) s'exécute côté serveur ; les écrans ne font qu'envoyer des demandes qui sont revérifiées par le serveur (distance, droits, solde).
+
+## 🛠️ Compiler depuis les sources
 
 Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un JDK 17 si besoin).
 
@@ -185,13 +192,7 @@ Immersive Vehicles est récupéré automatiquement depuis CurseForge (via [Curse
 
 **Tester avec MinePhone** : déposez `minephone-1.4.0.jar` et `mcef-forge-2.1.6-1.20.1.jar` dans [`libs/`](libs/README.md) ; ils sont alors chargés par `runClient` (jamais inclus dans le jar de l'addon).
 
-## 🔧 Fonctionnement technique
-
-- Toutes les interactions avec Immersive Vehicles passent par une seule classe, [`MtsBridge`](src/main/java/fr/lapapeterie/vehicules/mts/MtsBridge.java) : lister les véhicules, lire la vitesse et le conducteur, remplir le réservoir, écrire la plaque. Si l'API d'Immersive Vehicles évolue, c'est le seul fichier à adapter.
-- Le remplissage passe par le réservoir officiel du véhicule, donc la synchronisation client est gérée par Immersive Vehicles lui-même.
-- Toute la logique (paiements, amendes, immatriculations) s'exécute côté serveur ; les écrans ne font qu'envoyer des demandes qui sont revérifiées par le serveur (distance, droits, solde).
-
-## 🧩 Mods de la suite « La Papeterie »
+## 🧩 La suite La Papeterie
 
 La Papeterie est une suite de mods développée par **Bready**, en collaboration avec **Yahiito**. Les projets restent indépendants : leurs dépendances sont indiquées dans chaque dépôt.
 
@@ -213,7 +214,7 @@ La Papeterie est une suite de mods développée par **Bready**, en collaboration
 | [La Papeterie - Véhicules](https://github.com/Yahiito/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
 | [La Papeterie - WorldGuard](https://github.com/Yahiito/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
 
-## 📄 Licence et crédits
+## 📄 Crédits et licence
 
 © Yahiito — Tous droits réservés.
 
