@@ -191,6 +191,7 @@ Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un J
 # 1. Publier l'économie en local (une seule fois, et à chaque mise à jour de l'économie)
 git clone https://github.com/Yahiito/LaPapeterie-Economie
 cd LaPapeterie-Economie && ./gradlew publishToMavenLocal && cd ..
+# (compile contre Économie 1.4.1 : voir economie_version dans gradle.properties)
 
 # 2. Compiler l'addon
 git clone https://github.com/Yahiito/LaPapeterie-Vehicules
