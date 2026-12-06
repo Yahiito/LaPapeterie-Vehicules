@@ -26,10 +26,6 @@
 
 ## ✨ Fonctionnalités
 
-### Nouveautés 1.3.0
-- **Date commune** : amendes, carte grise et fichier des immatriculations affichent la date du calendrier du monde de MinePhone (jour/mois/année du monde, heure du jeu).
-- **Photo radar en haute qualité** : 1280 × 720, téléobjectif serré sur le véhicule, réduction lissée et JPEG 92 % pour reconnaître le conducteur.
-
 ### ⛽ Station-service
 - **Pompe à essence** de 2 blocs de haut, avec un **écran animé** : prix au litre, **montant et litres qui défilent pendant le plein**, et le tableau des prix de la station. Au repos, l'écran fait défiler les carburants.
 - **Totem de prix** plein et **personnalisable** : 2 × 5 blocs à la pose, de **1 à 4 blocs de large** et **2 à 12 de haut** (par exemple 2 × 8), enseigne au nom de la station, une ligne lumineuse par carburant façon « 1.820 », **prix sur une face ou sur les deux** et couleur d'accent au choix (orange, bleu, rouge, vert, jaune, violet, gris).
@@ -61,7 +57,7 @@
   | Véhicule sans carte grise | +135 € | +375 € |
 
 - **Rien n'est prélevé directement** : chaque flash crée un **avis de contravention** (voir ci-dessous).
-- **📷 Photo d'infraction** prise **depuis le radar**, tournée vers le véhicule, avec un bandeau date / vitesse / plaque. Elle est calculée sur le PC du conducteur flashé (ou du joueur le plus proche) puis stockée sur le serveur.
+- **📷 Photo d'infraction** prise **depuis le radar**, tournée vers le véhicule, avec un bandeau date / vitesse / plaque. Elle est calculée sur le PC du conducteur flashé (ou du joueur le plus proche) puis stockée sur le serveur. **Haute qualité** : 1280 × 720, téléobjectif serré sur le véhicule, réduction lissée et JPEG 92 % pour reconnaître le conducteur.
 - **Flash blanc à l'écran** du conducteur, particule de flash et déclic au niveau du radar.
 - Un même radar ne flashe pas deux fois le même véhicule pendant 10 s (configurable).
 - **Radar mobile** (jumelles laser) pour la police : visez un véhicule et clic droit pour lire sa **vitesse**, sa **distance** et sa **plaque**.
@@ -87,6 +83,7 @@
 - **Duplicata** en cas de perte, **cession** du véhicule à un autre joueur (nouvelle carte grise remise à l'acheteur).
 - Anti-vol : pour immatriculer un véhicule, il faut **l'avoir conduit** (ou être admin).
 - Paiement par **carte bancaire avec code** des frais (immatriculation, duplicata, cession).
+- **Date commune** : amendes, carte grise et fichier des immatriculations affichent la date du calendrier du monde de MinePhone (jour/mois/année du monde, heure du jeu) ; sans MinePhone, la date réelle.
 - `/immat <plaque>` permet aux forces de l'ordre (admins) de consulter le **fichier des immatriculations**.
 
 ## 📦 Installation
@@ -227,6 +224,7 @@ La Papeterie est une suite de mods développée par **Bready**, en collaboration
 | [La Papeterie - NoCraft](https://github.com/Yahiito/LaPapeterie-NoCraft) | Yahiito | Désactivation des recettes de craft en jeu, par recette ou par mod. |
 | [La Papeterie - PersoManager](https://github.com/Bready214/LaPapeterie-PersoManager) | Bready | Création et personnalisation du personnage (taille, carrure, tête, couleur, nom RP). |
 | [La Papeterie - Qualité](https://github.com/Yahiito/LaPapeterie-Qualite) | Yahiito | Un seul écran pour choisir la qualité des textures de chaque mod, de 16x16 à 512x512. |
+| [La Papeterie - Temps](https://github.com/Yahiito/LaPapeterie-Temps) | Yahiito | Durée des journées réglable, soleil qui se couche plus tard l'été, calendrier du monde commun aux mods. |
 | [La Papeterie - Véhicules](https://github.com/Yahiito/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
 | [La Papeterie - WorldGuard](https://github.com/Yahiito/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
 
