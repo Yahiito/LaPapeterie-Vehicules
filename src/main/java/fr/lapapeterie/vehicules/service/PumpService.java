@@ -216,6 +216,7 @@ public final class PumpService {
             }
             totem.refreshDisplay();
             refreshStation(player.level(), totem.getBlockPos());
+            fr.lapapeterie.vehicules.station.StationNetworks.get(player.server).publish(totem);
             ModNetwork.sendTo(player, withBusinesses(player, totem, new PumpStatePacket(totem.getBlockPos(), PumpStatePacket.Mode.CONFIG_TOTEM,
                     totem.getOwnerName(), totem.getStationName(), true, configProducts(totem.prices()), false, "", "",
                     0, 0, "", VehiclesConfig.MB_PER_LITRE.get(), 0, false, turnoverAround(totem), false, false,
@@ -230,6 +231,7 @@ public final class PumpService {
                 apply(totem.prices(), products, packet.prices);
                 totem.refreshDisplay();
                 refreshStation(player.level(), totem.getBlockPos());
+                fr.lapapeterie.vehicules.station.StationNetworks.get(player.server).publish(totem);
             } else {
                 apply(pump.ownPrices(), products, packet.prices);
                 pump.refreshDisplay();

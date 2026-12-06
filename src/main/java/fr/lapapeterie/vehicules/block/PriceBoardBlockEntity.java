@@ -35,6 +35,9 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
     /** Joueur qui a relié les pompes : lui seul (ou un admin) peut changer les prix. */
     @org.jetbrains.annotations.Nullable
     private java.util.UUID linker;
+    /** Réseau de totems reliés (prix et nom communs), ou null si le totem est seul. */
+    @org.jetbrains.annotations.Nullable
+    private java.util.UUID network;
     /** Liste affichée (synchronisée vers les clients). */
     private List<StationPrices.Display> display = new ArrayList<>();
 
@@ -58,6 +61,24 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
         }
         java.util.UUID manager = linker != null ? linker : owner;
         return manager != null && manager.equals(player.getUUID());
+    }
+
+    @org.jetbrains.annotations.Nullable
+    public java.util.UUID getNetwork() {
+        return network;
+    }
+
+    public void setNetwork(@org.jetbrains.annotations.Nullable java.util.UUID network) {
+        this.network = network;
+        setChanged();
+    }
+
+    /** Reprend les prix et le nom du réseau. */
+    public void applyNetworkState(CompoundTag state) {
+        prices.load(state.getCompound("Prix"));
+        setStationName(state.getString("NomStation"));
+        setChanged();
+        refreshDisplay();
     }
 
     public String getBusiness() {
@@ -131,8 +152,28 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
     public void onLoad() {
         super.onLoad();
         if (level != null && !level.isClientSide) {
+            fr.lapapeterie.vehicules.station.StationNetworks.addLoaded(this);
+            CompoundTag state = network != null && level.getServer() != null
+                    ? fr.lapapeterie.vehicules.station.StationNetworks.get(level.getServer()).state(network) : null;
+            if (state != null) {
+                prices.load(state.getCompound("Prix"));
+                setStationName(state.getString("NomStation"));
+                setChanged();
+            }
             display = prices.displayList();
         }
+    }
+
+    @Override
+    public void setRemoved() {
+        fr.lapapeterie.vehicules.station.StationNetworks.removeLoaded(this);
+        super.setRemoved();
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        fr.lapapeterie.vehicules.station.StationNetworks.removeLoaded(this);
+        super.onChunkUnloaded();
     }
 
     @Override
@@ -149,6 +190,9 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
         if (linker != null) {
             tag.putUUID("Lieur", linker);
         }
+        if (network != null) {
+            tag.putUUID("Reseau", network);
+        }
         tag.put("Affichage", StationPrices.saveDisplay(display));
         tag.putInt("Largeur", width);
         tag.putInt("Hauteur", height);
@@ -162,6 +206,7 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
         prices.load(tag.getCompound("Prix"));
         business = tag.getString("Entreprise");
         linker = tag.hasUUID("Lieur") ? tag.getUUID("Lieur") : null;
+        network = tag.hasUUID("Reseau") ? tag.getUUID("Reseau") : null;
         if (tag.contains("NomStation")) {
             stationName = tag.getString("NomStation");
         }

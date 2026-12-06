@@ -25,17 +25,23 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
+import fr.lapapeterie.vehicules.service.PumpService;
+import fr.lapapeterie.vehicules.station.StationNetworks;
+
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Outil de liaison de station : clic droit sur un totem pour le sélectionner,
  * puis clic droit sur les pompes pour les relier à ce totem (elles prennent ses prix).
- * Accroupi + clic droit sur une pompe : la délier. Accroupi + clic droit dans le vide : vider la sélection.
+ * Clic droit sur un autre totem : il rejoint le réseau du totem sélectionné (prix et nom communs, sans limite de distance).
+ * Accroupi + clic droit sur une pompe ou un totem : le délier. Accroupi + clic droit dans le vide : vider la sélection.
  */
 public class StationLinkerItem extends Item {
     private static final String TAG_TOTEM = "Totem";
     private static final String TAG_DIM = "Dimension";
     private static final String TAG_NAME = "NomStation";
+    private static final String TAG_NET = "Reseau";
 
     public StationLinkerItem(Properties properties) {
         super(properties);
@@ -60,11 +66,39 @@ public class StationLinkerItem extends Item {
                 say(serverPlayer, "Ce totem appartient à " + totem.getOwnerName() + ".", true);
                 return InteractionResult.FAIL;
             }
+            StationNetworks networks = StationNetworks.get(serverPlayer.server);
+            if (player.isShiftKeyDown()) {
+                if (totem.getNetwork() == null) {
+                    say(serverPlayer, "Ce totem n'est relié à aucun autre totem.", true);
+                } else {
+                    totem.setNetwork(null);
+                    say(serverPlayer, "Totem retiré du réseau : ses prix ne sont plus partagés.", false);
+                    level.playSound(null, pos, SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 0.6F, 1.2F);
+                }
+                return InteractionResult.SUCCESS;
+            }
+            CompoundTag selected = stack.getTag();
+            if (selected != null && selected.hasUUID(TAG_NET) && selected.getLong(TAG_TOTEM) != pos.asLong()
+                    && networks.state(selected.getUUID(TAG_NET)) != null) {
+                // Un totem est déjà sélectionné : celui-ci rejoint son réseau, quelle que soit la distance.
+                UUID net = selected.getUUID(TAG_NET);
+                totem.setNetwork(net);
+                totem.applyNetworkState(networks.state(net));
+                PumpService.refreshStation(level, pos);
+                say(serverPlayer, "Totem relié à la station « " + totem.getStationName() + " » : prix et nom partagés.", false);
+                level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 0.6F, 1.2F);
+                return InteractionResult.SUCCESS;
+            }
+            if (totem.getNetwork() == null) {
+                totem.setNetwork(UUID.randomUUID());
+            }
+            networks.publish(totem);
             CompoundTag tag = stack.getOrCreateTag();
+            tag.putUUID(TAG_NET, totem.getNetwork());
             tag.putLong(TAG_TOTEM, pos.asLong());
             tag.putString(TAG_DIM, level.dimension().location().toString());
             tag.putString(TAG_NAME, totem.getStationName());
-            say(serverPlayer, "Station « " + totem.getStationName() + " » sélectionnée : cliquez sur les pompes à relier.", false);
+            say(serverPlayer, "Station « " + totem.getStationName() + " » sélectionnée : cliquez sur les pompes ou les autres totems à relier.", false);
             level.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.5F, 1.6F);
             return InteractionResult.SUCCESS;
         }
@@ -154,6 +188,8 @@ public class StationLinkerItem extends Item {
         }
         tooltip.add(Component.literal("Clic droit sur un totem : sélectionner la station").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Clic droit sur une pompe : la relier").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Clic droit sur un autre totem : le relier (prix et nom partagés)").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Accroupi + clic droit sur un totem : le retirer du réseau").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Accroupi + clic droit sur une pompe : la délier").withStyle(ChatFormatting.GRAY));
     }
 }
