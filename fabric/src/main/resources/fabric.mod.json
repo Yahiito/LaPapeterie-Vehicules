@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "lapapeterie_vehicules",
+  "version": "${version}",
+  "name": "La Papeterie - Véhicules",
+  "description": "Stations-service, radars, amendes et préfecture pour Immersive Vehicles.",
+  "authors": ["Yahiito"],
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["fr.lapapeterie.vehicules.LaPapeterieVehicules"]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "fabric-api": "*",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "mts": "*",
+    "lapapeterie_economie": "*"
+  }
+}
