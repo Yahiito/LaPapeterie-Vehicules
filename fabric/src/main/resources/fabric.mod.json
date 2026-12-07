@@ -8,7 +8,8 @@
   "license": "All Rights Reserved",
   "environment": "*",
   "entrypoints": {
-    "main": ["fr.lapapeterie.vehicules.LaPapeterieVehicules"]
+    "main": ["fr.lapapeterie.vehicules.LaPapeterieVehicules"],
+    "client": ["fr.lapapeterie.vehicules.client.ClientEvents"]
   },
   "depends": {
     "fabricloader": ">=0.15.0",

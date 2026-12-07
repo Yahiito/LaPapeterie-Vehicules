@@ -98,6 +98,8 @@
 
 Placer les trois jars dans le dossier `mods/` **du serveur et des clients**. Les blocs sont dans l'onglet créatif **« La Papeterie - Véhicules »**.
 
+**Version Fabric** (`lapapeterie_vehicules-fabric-<version>.jar`) : Fabric Loader 0.15+ et Fabric API 0.92+ pour 1.20.1, avec le portage Fabric d'Immersive Vehicles et *La Papeterie - Économie* (Fabric). Les packs de véhicules s'utilisent tels quels. La configuration est alors dans `config/lapapeterie_vehicules.json` (mêmes réglages que ci-dessous).
+
 ## 🎮 Prise en main
 
 **Faire le plein**
@@ -200,6 +202,8 @@ cd LaPapeterie-Vehicules && ./gradlew build
 ```
 
 Immersive Vehicles est récupéré automatiquement depuis CurseForge (via [CurseMaven](https://www.cursemaven.com/)), uniquement pour la compilation.
+
+**Version Fabric** : le sous-projet [`fabric/`](fabric/) compile les mêmes sources (seuls le point d'entrée, les registres, la configuration, le réseau et les événements sont réécrits). Il faut d'abord publier *Économie* Fabric (`cd LaPapeterie-Economie/fabric && ./gradlew publishToMavenLocal`) et compiler le portage Fabric d'Immersive Vehicles à côté de ce dépôt (`../MTS-Fabric`, voir `mts_fabric_jar` dans `fabric/gradle.properties`), puis `cd fabric && ./gradlew build` → `fabric/build/libs/lapapeterie_vehicules-fabric-<version>.jar`.
 
 **Tester avec MinePhone** : déposez `minephone-1.4.0.jar` et `mcef-forge-2.1.6-1.20.1.jar` dans [`libs/`](libs/README.md) ; ils sont alors chargés par `runClient` (jamais inclus dans le jar de l'addon).
 

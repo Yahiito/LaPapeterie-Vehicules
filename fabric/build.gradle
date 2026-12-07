@@ -29,6 +29,9 @@ dependencies {
     // MTS et Économie : non inclus dans notre jar.
     modCompileOnly files(mts_fabric_jar)
     modCompileOnly "fr.lapapeterie:lapapeterie_economie-fabric:${forgeProps.economie_version}"
+    // runClient : mêmes jars chargés comme mods (packs MTS : déposer les jars dans run/mods).
+    modLocalRuntime files(mts_fabric_jar)
+    modLocalRuntime "fr.lapapeterie:lapapeterie_economie-fabric:${forgeProps.economie_version}"
     compileOnly "com.google.code.findbugs:jsr305:3.0.2" // javax.annotation.Nullable, comme sous Forge
 }
 
@@ -37,15 +40,10 @@ dependencies {
 def loaderSpecific = [
         'fr/lapapeterie/vehicules/LaPapeterieVehicules.java',
         'fr/lapapeterie/vehicules/ServerEvents.java',
-        'fr/lapapeterie/vehicules/client/**',
+        'fr/lapapeterie/vehicules/client/ClientEvents.java',
         'fr/lapapeterie/vehicules/config/VehiclesConfig.java',
-        'fr/lapapeterie/vehicules/network/**',
+        'fr/lapapeterie/vehicules/network/ModNetwork.java',
         'fr/lapapeterie/vehicules/registry/**',
-        'fr/lapapeterie/vehicules/command/**',
-        'fr/lapapeterie/vehicules/mts/VehicleTracker.java',
-        'fr/lapapeterie/vehicules/util/BusinessBridge.java',
-        'fr/lapapeterie/vehicules/util/Chat.java',
-        'fr/lapapeterie/vehicules/util/GameDate.java',
 ]
 
 def sharedJava = layout.buildDirectory.dir('shared/java')
@@ -57,7 +55,27 @@ def prepareSharedSources = tasks.register('prepareSharedSources', Sync) {
         fileTree(sharedJava).each { File f ->
             def text = f.getText("UTF-8")
             def out = text
+                    // Événements Forge utilisés tels quels : équivalents minimaux dans fr.lapapeterie.vehicules.fabric.
+                    .replace('import net.minecraftforge.event.TickEvent;', 'import fr.lapapeterie.vehicules.fabric.TickEvent;')
+                    .replace('import net.minecraftforge.event.server.ServerStoppedEvent;', 'import fr.lapapeterie.vehicules.fabric.ServerStoppedEvent;')
+                    .replace('import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;', 'import fr.lapapeterie.vehicules.fabric.RegisterGuiOverlaysEvent;')
                     .replaceAll(/(?m)^import net\.minecraftforge\..*;\R/, '')
+                    // Abonnements Forge : branchés à la main dans ServerEvents / ClientEvents (Fabric).
+                    .replaceAll(/(?m)^\s*@Mod\.EventBusSubscriber\(.*\)\R/, '')
+                    .replaceAll(/(?m)^\s*@SubscribeEvent\R/, '')
+                    .replace('net.minecraftforge.fml.ModList.get().isLoaded(', 'net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(')
+                    .replace('ModList.get().isLoaded(', 'net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(')
+                    .replace('ServerLifecycleHooks.getCurrentServer()', 'fr.lapapeterie.vehicules.LaPapeterieVehicules.server()')
+                    .replace('FMLEnvironment.dist.isClient()', '(net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType() == net.fabricmc.api.EnvType.CLIENT)')
+                    .replace('ForgeRegistries.ITEMS', 'net.minecraft.core.registries.BuiltInRegistries.ITEM')
+                    // Paquets : handle() gardé, contexte Fabric (voir network/ModNetwork).
+                    .replace('Supplier<NetworkEvent.Context>', 'Supplier<fr.lapapeterie.vehicules.fabric.PacketContext>')
+                    .replaceAll(/DistExecutor\.unsafeRunWhenOn\(Dist\.CLIENT, \(\) -> (.*)\);/, '((Runnable) ($1)).run();')
+                    // Forge ajoute get() aux Holder.Reference ; Fabric : value().
+                    .replaceAll(/(SoundEvents\.[A-Z_0-9]+)\.get\(\)/, '$1.value()')
+                    // Crochets Forge (IForgeBlockEntity, IForgeBlock, IForgeItem) : gardés sans @Override, appelés depuis ServerEvents.
+                    .replaceAll(/@Override(\R\s+public (?:void onLoad|void onChunkUnloaded|AABB getRenderBoundingBox|ItemStack getCloneItemStack\(BlockState state, HitResult|InteractionResult onItemUseFirst))/, '$1')
+                    .replaceAll(/(?m)^\s*super\.(?:onLoad|onChunkUnloaded)\(\);\R/, '')
             if (out != text) f.setText(out, "UTF-8")
         }
     }

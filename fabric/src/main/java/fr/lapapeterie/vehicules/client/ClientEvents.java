@@ -1,0 +1,37 @@
+package fr.lapapeterie.vehicules.client;
+
+import fr.lapapeterie.vehicules.client.fines.FinesClient;
+import fr.lapapeterie.vehicules.client.fines.RadarCamera;
+import fr.lapapeterie.vehicules.client.render.PompeRenderer;
+import fr.lapapeterie.vehicules.client.render.PriceBoardRenderer;
+import fr.lapapeterie.vehicules.fabric.RegisterGuiOverlaysEvent;
+import fr.lapapeterie.vehicules.fabric.TickEvent;
+import fr.lapapeterie.vehicules.network.ModNetwork;
+import fr.lapapeterie.vehicules.registry.ModBlockEntities;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+
+/** Initialisation côté client (Fabric). */
+public final class ClientEvents implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        ModNetwork.registerClient();
+        BlockEntityRenderers.register(ModBlockEntities.POMPE.get(), PompeRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.TOTEM.get(), PriceBoardRenderer::new);
+
+        RegisterGuiOverlaysEvent overlays = new RegisterGuiOverlaysEvent();
+        FlashOverlay.ModEvents.registerOverlays(overlays);
+        HudRenderCallback.EVENT.register((graphics, partialTick) -> overlays.overlays.forEach(overlay ->
+                overlay.render(null, graphics, partialTick, graphics.guiWidth(), graphics.guiHeight())));
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            FlashOverlay.ForgeEvents.onClientTick(new TickEvent.ClientTickEvent(TickEvent.Phase.END));
+            // shortcut: Forge prend la photo au début de l'image (RenderTickEvent START) ; ici en fin de tick client, hors rendu.
+            RadarCamera.onRenderTick(new TickEvent.RenderTickEvent(TickEvent.Phase.START, client.getFrameTime()));
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> FinesClient.clear());
+    }
+}
