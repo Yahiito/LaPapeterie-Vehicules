@@ -158,7 +158,8 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
             if (state != null) {
                 prices.load(state.getCompound("Prix"));
                 setStationName(state.getString("NomStation"));
-                setChanged();
+                // Pas de setChanged() : onLoad tourne pendant le chargement du chunk et setChanged relit ce chunk -> blocage (Watchdog).
+                // Inutile de toute façon : l'état du réseau est réappliqué à chaque chargement.
             }
             display = prices.displayList();
         }
