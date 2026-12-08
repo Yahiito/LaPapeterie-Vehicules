@@ -160,6 +160,10 @@ public class PompeBlockEntity extends OwnedBlockEntity {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, PompeBlockEntity pump) {
         pump.ticks++;
+        if (pump.refreshDisplay) {
+            pump.refreshDisplay = false;
+            pump.display = pump.prices().displayList();
+        }
         if (pump.session != null) {
             PumpService.tickSession(pump, pump.session);
         }
@@ -213,9 +217,14 @@ public class PompeBlockEntity extends OwnedBlockEntity {
         super.onLoad();
         if (level != null && !level.isClientSide) {
             StationRegistry.addPump(level, worldPosition);
-            display = prices().displayList();
+            // Pas de lecture du totem ici : onLoad est appelé pendant le chargement du chunk, et lire un
+            // bloc d'un chunk en cours de chargement bloque le serveur (Watchdog). Fait au premier tick.
+            refreshDisplay = true;
         }
     }
+
+    /** Affichage à recalculer au prochain tick (après chargement du chunk). */
+    private boolean refreshDisplay;
 
     @Override
     public void setRemoved() {
