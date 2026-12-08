@@ -36,5 +36,6 @@ public class LaPapeterieVehicules {
 
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(ModNetwork::register);
+        event.enqueueWork(fr.lapapeterie.vehicules.mts.PhoneBluetooth::init);
     }
 }

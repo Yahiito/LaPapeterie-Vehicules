@@ -9,7 +9,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String VERSION = "3";
+    private static final String VERSION = "4";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(LaPapeterieVehicules.MODID, "main"),
@@ -74,6 +74,14 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(TotemStyleSavePacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(TotemStyleSavePacket::encode).decoder(TotemStyleSavePacket::new)
                 .consumerMainThread(TotemStyleSavePacket::handle).add();
+
+        // Régulateur / limiteur de vitesse
+        CHANNEL.messageBuilder(SpeedActionPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SpeedActionPacket::encode).decoder(SpeedActionPacket::new)
+                .consumerMainThread(SpeedActionPacket::handle).add();
+        CHANNEL.messageBuilder(SpeedStatePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SpeedStatePacket::encode).decoder(SpeedStatePacket::new)
+                .consumerMainThread(SpeedStatePacket::handle).add();
     }
 
     public static void sendTo(ServerPlayer player, Object message) {

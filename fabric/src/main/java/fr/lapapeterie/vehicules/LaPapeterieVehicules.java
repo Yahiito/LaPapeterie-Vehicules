@@ -37,5 +37,6 @@ public class LaPapeterieVehicules implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTING.register(s -> server = s);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> server = null);
         ServerEvents.register();
+        fr.lapapeterie.vehicules.mts.PhoneBluetooth.init();
     }
 }

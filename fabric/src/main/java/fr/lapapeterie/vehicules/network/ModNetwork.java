@@ -50,6 +50,10 @@ public final class ModNetwork {
         // Personnalisation du totem (clé d'Immersive Vehicles)
         add(TotemStylePacket.class, "totem_style", true, TotemStylePacket::encode, TotemStylePacket::new, TotemStylePacket::handle);
         add(TotemStyleSavePacket.class, "totem_style_save", false, TotemStyleSavePacket::encode, TotemStyleSavePacket::new, TotemStyleSavePacket::handle);
+
+        // Régulateur / limiteur de vitesse
+        add(SpeedActionPacket.class, "speed_action", false, SpeedActionPacket::encode, SpeedActionPacket::new, SpeedActionPacket::handle);
+        add(SpeedStatePacket.class, "speed_state", true, SpeedStatePacket::encode, SpeedStatePacket::new, SpeedStatePacket::handle);
     }
 
     /** Récepteurs serveur (client → serveur). */

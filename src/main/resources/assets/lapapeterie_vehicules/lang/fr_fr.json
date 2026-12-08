@@ -7,5 +7,10 @@
   "block.lapapeterie_vehicules.partie_structure": "Structure de station",
   "item.lapapeterie_vehicules.outil_liaison": "Outil de liaison de station",
   "item.lapapeterie_vehicules.carte_grise": "Carte grise",
-  "item.lapapeterie_vehicules.radar_mobile": "Radar mobile (jumelles laser)"
+  "item.lapapeterie_vehicules.radar_mobile": "Radar mobile (jumelles laser)",
+  "key.categories.lapapeterie_vehicules": "La Papeterie - Véhicules",
+  "key.lapapeterie_vehicules.cruise": "Régulateur de vitesse",
+  "key.lapapeterie_vehicules.limit": "Limiteur de vitesse",
+  "key.lapapeterie_vehicules.speed_up": "Consigne +5 km/h",
+  "key.lapapeterie_vehicules.speed_down": "Consigne -5 km/h"
 }

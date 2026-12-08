@@ -27,11 +27,18 @@ public final class ClientEvents implements ClientModInitializer {
         HudRenderCallback.EVENT.register((graphics, partialTick) -> overlays.overlays.forEach(overlay ->
                 overlay.render(null, graphics, partialTick, graphics.guiWidth(), graphics.guiHeight())));
 
+        for (var key : SpeedHud.KEYS) net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(key);
+        HudRenderCallback.EVENT.register((graphics, partialTick) -> SpeedHud.render(graphics, graphics.guiWidth(), graphics.guiHeight()));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            SpeedHud.tick();
             FlashOverlay.ForgeEvents.onClientTick(new TickEvent.ClientTickEvent(TickEvent.Phase.END));
             // shortcut: Forge prend la photo au début de l'image (RenderTickEvent START) ; ici en fin de tick client, hors rendu.
             RadarCamera.onRenderTick(new TickEvent.RenderTickEvent(TickEvent.Phase.START, client.getFrameTime()));
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> FinesClient.clear());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            FinesClient.clear();
+            SpeedHud.clear();
+        });
     }
 }
