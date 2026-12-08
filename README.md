@@ -86,6 +86,16 @@
 - **Date commune** : amendes, carte grise et fichier des immatriculations affichent la date du calendrier du monde de MinePhone (jour/mois/année du monde, heure du jeu) ; sans MinePhone, la date réelle.
 - `/immat <plaque>` permet aux forces de l'ordre (admins) de consulter le **fichier des immatriculations**.
 
+### 🚦 Régulateur et limiteur de vitesse
+- **Régulateur** (touche `J`) : maintient la vitesse choisie ; il se coupe au freinage, au frein à main ou quand le conducteur descend.
+- **Limiteur** (touche `K`) : l'accélérateur est bridé au-dessus de la vitesse choisie.
+- Consigne réglable par pas de **5 km/h** (`Page haut` / `Page bas`), de 10 à 250 km/h.
+- **Compteur supplémentaire** en bas à droite : mode, consigne, vitesse et barre avec repère de consigne.
+
+### 📻 Autoradio Bluetooth (MinePhone)
+- Avec MinePhone, chaque véhicule doté d'une radio apparaît dans *Réglages → Bluetooth* sous le nom « Autoradio · <modèle> » (à 10 blocs).
+- La musique du téléphone sort de l'autoradio et suit le véhicule ; le volume est celui de la radio MTS. Rallumer la radio MTS coupe la connexion.
+
 ## 📦 Installation
 
 | Mod | Version |
