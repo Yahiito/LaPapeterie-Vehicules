@@ -40,6 +40,23 @@ public class StationNetworks extends SavedData {
         LOADED.remove(totem);
     }
 
+    /** Totem chargé du réseau le plus proche de {@code pos} dans le rayon, ou null. */
+    @Nullable
+    public static PriceBoardBlockEntity nearest(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, UUID network, int radius) {
+        PriceBoardBlockEntity best = null;
+        double bestDist = (double) radius * radius;
+        for (PriceBoardBlockEntity totem : LOADED) {
+            if (totem.getLevel() == level && !totem.isRemoved() && network.equals(totem.getNetwork())) {
+                double d = totem.getBlockPos().distSqr(pos);
+                if (d <= bestDist) {
+                    bestDist = d;
+                    best = totem;
+                }
+            }
+        }
+        return best;
+    }
+
     public static void clear() {
         LOADED.clear();
     }

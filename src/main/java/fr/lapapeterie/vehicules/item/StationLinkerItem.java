@@ -122,12 +122,18 @@ public class StationLinkerItem extends Item {
                 say(serverPlayer, "Sélectionnez d'abord un totem (clic droit dessus).", true);
                 return InteractionResult.FAIL;
             }
+            int max = VehiclesConfig.STATION_RADIUS.get();
+            // Station en réseau : la pompe se relie au totem du réseau le plus proche (il reçoit les prix du réseau).
+            PriceBoardBlockEntity near = stack.getTag().hasUUID(TAG_NET)
+                    ? StationNetworks.nearest(level, pos, stack.getTag().getUUID(TAG_NET), max) : null;
+            if (near != null) {
+                totemPos = near.getBlockPos();
+            }
             if (!(level.getBlockEntity(totemPos) instanceof PriceBoardBlockEntity totem)) {
                 say(serverPlayer, "Le totem sélectionné n'existe plus.", true);
                 stack.removeTagKey(TAG_TOTEM);
                 return InteractionResult.FAIL;
             }
-            int max = VehiclesConfig.STATION_RADIUS.get();
             if (totemPos.distSqr(pos) > (double) max * max) {
                 say(serverPlayer, "Pompe trop loin du totem (" + max + " blocs maximum).", true);
                 return InteractionResult.FAIL;
